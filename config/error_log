@@ -1,0 +1,24 @@
+[14-Apr-2025 05:11:41 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function env() in /home/wacommou/public_html/config/services.php:18
+Stack trace:
+#0 {main}
+  thrown in /home/wacommou/public_html/config/services.php on line 18
+[14-Apr-2025 05:12:08 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function env() in /home/wacommou/public_html/config/app.php:16
+Stack trace:
+#0 {main}
+  thrown in /home/wacommou/public_html/config/app.php on line 16
+[14-Apr-2025 05:13:35 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function env() in /home/wacommou/public_html/config/mail.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/wacommou/public_html/config/mail.php on line 17
+[14-Apr-2025 05:14:39 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function env() in /home/wacommou/public_html/config/auth.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/wacommou/public_html/config/auth.php on line 17
+[14-Apr-2025 05:14:55 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function env() in /home/wacommou/public_html/config/cache.php:18
+Stack trace:
+#0 {main}
+  thrown in /home/wacommou/public_html/config/cache.php on line 18
+[14-Apr-2025 05:15:11 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function env() in /home/wacommou/public_html/config/filesystems.php:16
+Stack trace:
+#0 {main}
+  thrown in /home/wacommou/public_html/config/filesystems.php on line 16
