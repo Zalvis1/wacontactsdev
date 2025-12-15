@@ -2,3 +2,18 @@
 [31-Jan-2025 22:11:15 UTC] PHP Fatal error:  Cannot use try without catch or finally in /home/wacommou/public_html/app/Http/Controllers/GroupAdvertController.php on line 115
 [31-Jan-2025 22:50:24 UTC] PHP Fatal error:  Cannot use try without catch or finally in /home/wacommou/public_html/app/Http/Controllers/GroupAdvertController.php on line 115
 [31-Jan-2025 22:54:08 UTC] PHP Fatal error:  Cannot use try without catch or finally in /home/wacommou/public_html/app/Http/Controllers/GroupAdvertController.php on line 115
+[16-May-2025 12:28:46 UTC] PHP Fatal error:  Trait "App\Http\Controllers\Illuminate\Support\Facades\Auth" not found in /home/wacommou/public_html/app/Http/Controllers/PaymentController.php on line 14
+[16-May-2025 12:28:59 UTC] PHP Fatal error:  Trait "App\Http\Controllers\Illuminate\Support\Facades\Auth" not found in /home/wacommou/public_html/app/Http/Controllers/PaymentController.php on line 14
+[16-May-2025 12:29:31 UTC] PHP Fatal error:  Trait "App\Http\Controllers\Illuminate\Support\Facades\Auth" not found in /home/wacommou/public_html/app/Http/Controllers/PaymentController.php on line 14
+[23-May-2025 15:31:47 UTC] PHP Fatal error:  Out of memory (allocated 4194304 bytes) (tried to allocate 65536 bytes) in /home/wacommou/public_html/vendor/composer/ClassLoader.php on line 576
+[10-Jun-2025 06:53:59 UTC] PHP Fatal error:  Out of memory (allocated 8388608 bytes) (tried to allocate 20480 bytes) in /home/wacommou/public_html/vendor/guzzlehttp/guzzle/src/Handler/CurlFactory.php on line 275
+[18-Jun-2025 23:13:53 UTC] PHP Fatal error:  Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.2.0". You are running 8.1.32. in /home/wacommou/public_html/vendor/composer/platform_check.php on line 24
+[25-Jun-2025 07:44:59 UTC] PHP Fatal error:  Out of memory (allocated 8388608 bytes) (tried to allocate 65536 bytes) in /home/wacommou/public_html/vendor/composer/ClassLoader.php on line 576
+[03-Jul-2025 07:54:04 UTC] PHP Fatal error:  Out of memory (allocated 8388608 bytes) (tried to allocate 65536 bytes) in /home/wacommou/public_html/vendor/composer/ClassLoader.php on line 576
+[13-Jul-2025 09:28:35 UTC] PHP Fatal error:  Out of memory (allocated 14680064 bytes) (tried to allocate 20480 bytes) in /home/wacommou/public_html/vendor/guzzlehttp/guzzle/src/Handler/CurlFactory.php on line 276
+[15-Oct-2025 21:47:03 UTC] PHP Fatal error:  Cannot redeclare index() (previously declared in /home/wacommou/public_html/routes/web.php:213) in /home/wacommou/public_html/routes/web.php on line 213
+[15-Oct-2025 21:47:04 UTC] PHP Fatal error:  Cannot redeclare index() (previously declared in /home/wacommou/public_html/routes/web.php:213) in /home/wacommou/public_html/routes/web.php on line 213
+[25-Oct-2025 20:51:34 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\Admin\PromotionController::edit() in /home/wacommou/public_html/app/Http/Controllers/Admin/PromotionController.php on line 86
+[31-Oct-2025 16:22:35 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\HomeController::loadMore() in /home/wacommou/public_html/app/Http/Controllers/HomeController.php on line 555
+[31-Oct-2025 16:22:38 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\HomeController::loadMore() in /home/wacommou/public_html/app/Http/Controllers/HomeController.php on line 555
+[31-Oct-2025 16:22:38 UTC] PHP Fatal error:  Cannot redeclare App\Http\Controllers\HomeController::loadMore() in /home/wacommou/public_html/app/Http/Controllers/HomeController.php on line 555

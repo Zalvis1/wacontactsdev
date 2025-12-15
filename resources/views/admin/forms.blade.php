@@ -11,14 +11,14 @@
         <!-- Page Header-->
         <div class="page-header no-margin-bottom">
           <div class="container-fluid">
-            <h2 class="h5 no-margin-bottom">Basic forms</h2>
+            <h2 class="h5 no-margin-bottom">Notifications</h2>
           </div>
         </div>
         <!-- Breadcrumb-->
         <div class="container-fluid">
           <ul class="breadcrumb">
             <li class="breadcrumb-item"><a href="{{ route('admin') }}">Home</a></li>
-            <li class="breadcrumb-item active">Basic forms            </li>
+            <li class="breadcrumb-item active">Notification           </li>
           </ul>
         </div>
         <section class="no-padding-top">
@@ -27,7 +27,7 @@
               <!-- Basic Form-->
               <div class="col-lg-6">
                 <div class="block">
-                  <div class="title"><strong class="d-block">Basic Form</strong><span class="d-block">Lorem ipsum dolor sit amet consectetur.</span></div>
+                  <div class="title"><strong class="d-block">Push Notification</strong><span class="d-block">Send push to all Subscribers.</span></div>
                   <div class="block-body">
                     <form method="POST" action="{{ route('sendpush') }}">
                       @csrf
@@ -44,37 +44,32 @@
                       </div>
                     </form>
 
-                    <form method="POST" action="{{ route('sendpush') }}">
+                    {{-- <form method="POST" action="{{ route('sendpush') }}">
                         @csrf
 
                           <input type="submit" value="Empty Notification" class="btn btn-primary">
 
-                      </form>
+                      </form> --}}
                   </div>
                 </div>
               </div>
               <!-- Horizontal Form-->
               <div class="col-lg-6">
                 <div class="block">
-                  <div class="title"><strong class="d-block">Horizontal Form</strong><span class="d-block">Lorem ipsum dolor sit amet consectetur.</span></div>
+                  <div class="title"><strong class="d-block">Notify All Users</strong><span class="d-block">Send Notification to all users internally.</span></div>
                   <div class="block-body">
-                    <form class="form-horizontal">
-                      <div class="form-group row">
-                        <label class="col-sm-3 form-control-label">Email</label>
-                        <div class="col-sm-9">
-                          <input id="inputHorizontalSuccess" type="email" placeholder="Email Address" class="form-control form-control-success"><small class="form-text">Example help text that remains unchanged.</small>
-                        </div>
+                    <form method="POST" action="{{ route('admin.sendNotification') }}">
+                        @csrf
+                      <div class="form-group">
+                        <label class="form-control-label">Notification Title</label>
+                        <input type="text" name="title" placeholder="Enter notification title" class="form-control" required>
                       </div>
-                      <div class="form-group row">
-                        <label class="col-sm-3 form-control-label">Password</label>
-                        <div class="col-sm-9">
-                          <input id="inputHorizontalWarning" type="password" placeholder="Pasword" class="form-control form-control-warning"><small class="form-text">Example help text that remains unchanged.</small>
-                        </div>
+                      <div class="form-group">
+                        <label class="form-control-label">Notification Body</label>
+                        <textarea name="body" placeholder="Enter notification message" class="form-control" rows="4" required></textarea>
                       </div>
-                      <div class="form-group row">
-                        <div class="col-sm-9 offset-sm-3">
-                          <input type="submit" value="Signin" class="btn btn-primary">
-                        </div>
+                      <div class="form-group">
+                        <input type="submit" value="Send Notification" class="btn btn-primary">
                       </div>
                     </form>
                   </div>

@@ -59,34 +59,78 @@ self.addEventListener('fetch', function (event) {
     }
 });
 
-// Push notification event listener
+// // Push notification event listener
+// self.addEventListener('push', function(event) {
+//     let data = {};
+//     if (event.data) {
+//         data = event.data.json();
+//     }
+
+//     const title = data.title || 'Wacontacts Notification';
+//     const options = {
+//         body: data.body || 'You have a new notification.',
+//         icon: 'assets/images/logo_mow.png',
+//         badge: 'assets/images/logo_mow.png',
+//         data: data.url || '/',
+//         actions: [
+//             {action: 'open', title: 'Open App'}
+//         ]
+//     };
+
+//     event.waitUntil(
+//         self.registration.showNotification(title, options)
+//     );
+// });
+
+// self.addEventListener('notificationclick', function(event) {
+//     event.notification.close();
+
+//     event.waitUntil(
+//         clients.matchAll({type: 'window'}).then(function(clientList) {
+//             for (const client of clientList) {
+//                 if (client.url === event.notification.data && 'focus' in client) {
+//                     return client.focus();
+//                 }
+//             }
+//             if (clients.openWindow) {
+//                 return clients.openWindow(event.notification.data);
+//             }
+//         })
+//     );
+// });
+
 self.addEventListener('push', function(event) {
     let data = {};
     if (event.data) {
         data = event.data.json();
     }
 
-    const title = data.title || 'Wacontacts Notification';
-    const options = {
+    const payload = {
+        title: data.title || 'Wacontacts Notification',
         body: data.body || 'You have a new notification.',
         icon: 'assets/images/logo_mow.png',
-        badge: 'assets/images/logo_mow.png',
-        data: data.url || '/',
-        actions: [
-            {action: 'open', title: 'Open App'}
-        ]
+        url: data.url || '/'
     };
 
     event.waitUntil(
-        self.registration.showNotification(title, options)
+        clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(clientList) {
+            if (clientList.length > 0) {
+                clientList.forEach(client => client.postMessage(payload));
+            } else {
+                self.registration.showNotification(payload.title, {
+                    body: payload.body,
+                    icon: payload.icon,
+                    data: payload.url
+                });
+            }
+        })
     );
 });
 
 self.addEventListener('notificationclick', function(event) {
     event.notification.close();
-
     event.waitUntil(
-        clients.matchAll({type: 'window'}).then(function(clientList) {
+        clients.matchAll({ type: 'window' }).then(function(clientList) {
             for (const client of clientList) {
                 if (client.url === event.notification.data && 'focus' in client) {
                     return client.focus();
@@ -98,4 +142,5 @@ self.addEventListener('notificationclick', function(event) {
         })
     );
 });
+
 

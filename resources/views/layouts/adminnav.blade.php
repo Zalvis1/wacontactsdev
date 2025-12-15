@@ -20,24 +20,20 @@
             </a>
         </li>
 
-        <li class="{{ request()->routeIs('charts') ? 'active' : '' }}">
-            <a href="{{ route('charts') }}">
-                <i class="fa fa-chart-bar"></i> Charts
+        <li class="{{ request()->routeIs('admin.users.index') ? 'active' : '' }}">
+            <a href="{{ route('admin.users.index') }}">
+                <i class="fa fa-chart-bar"></i> Users
             </a>
         </li>
 
         <li class="{{ request()->routeIs('forms') ? 'active' : '' }}">
             <a href="{{ route('forms') }}">
-                <i class="fa fa-edit"></i> Forms
+                <i class="fa fa-edit"></i> Notifications
             </a>
         </li>
-        <li><a href="#exampledropdownDropdown" aria-expanded="false" data-toggle="collapse"> <i
-                    class="fa fa-window-maximize"></i>Example dropdown </a>
-            <ul id="exampledropdownDropdown" class="collapse list-unstyled ">
-                <li><a href="#">Page</a></li>
-                <li><a href="#">Page</a></li>
-                <li><a href="#">Page</a></li>
-            </ul>
+        <li class="{{ request()->routeIs('admin.promotions.index') ? 'active' : '' }}">
+            <a href="{{ route('admin.promotions.index') }}"> <i
+                    class="fa fa-window-maximize"></i>Promotions</a>
         </li>
     </ul>
 </nav>

@@ -4,6 +4,6 @@ return [
     'vapid' => [
         'public_key' => env('VAPID_PUBLIC_KEY'),
         'private_key' => env('VAPID_PRIVATE_KEY'),
-        'subject' => env('VAPID_SUBJECT', 'mailto:suport@wacontacts.com'),
+        'subject' => env('VAPID_SUBJECT', 'suport@wacontacts.com'),
     ],
 ];

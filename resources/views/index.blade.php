@@ -1,259 +1,253 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<x-guest-explore>
 
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {{-- Hero Section --}}
+    <section class="bg-green-50 py-10">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center px-6 relative">
 
-    <meta name="mobile-web-app-status-bar" content="#01d679">
-    <meta name="mobile-web-app-capable" content="yes">
-    <!-- PWA  -->
-    {{-- <meta name="theme-color" content="#6777ef" /> --}}
-    {{-- <link rel="apple-touch-icon" href="{{ asset('logo.png') }}"> --}}
-    <link rel="manifest" href="{{ asset('/manifest.json') }}">
-
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-
-    <title>Wacontacts - Your Gateway to Effective Contact Promotions</title>
-    <meta name="description"
-        content="Wacontacts helps you gain viewers, followers and boost your contacts on WhatsApp through effective marketing strategies.">
-    <meta name="keywords"
-        content="contact gain, WhatsApp boost, marketing strategies, Wacontacts, Gain Contacts WhatsApp, Boost Followers, WhatsApp Promotion, Advert WhatsApp,">
-
-
-    <link rel="icon" type="image/png" href="{{ asset('assets/images/logo_mow.png') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/style_main.css') }}">
-
-    <link rel="apple-touch-icon" sizes="16x16" href="{{ asset('pwa/icons/ios/16.png') }}">
-    <link rel="apple-touch-icon" sizes="20x20" href="{{ asset('pwa/icons/ios/20.png') }}">
-    <link rel="apple-touch-icon" sizes="29x29" href="{{ asset('pwa/icons/ios/29.png') }}">
-    <link rel="apple-touch-icon" sizes="32x32" href="{{ asset('pwa/icons/ios/32.png') }}">
-    <link rel="apple-touch-icon" sizes="40x40" href="{{ asset('pwa/icons/ios/40.png') }}">
-    <link rel="apple-touch-icon" sizes="50x50" href="{{ asset('pwa/icons/ios/50.png') }}">
-    <link rel="apple-touch-icon" sizes="57x57" href="{{ asset('pwa/icons/ios/57.png') }}">
-    <link rel="apple-touch-icon" sizes="58x58" href="{{ asset('pwa/icons/ios/58.png') }}">
-    <link rel="apple-touch-icon" sizes="60x60" href="{{ asset('pwa/icons/ios/60.png') }}">
-    <link rel="apple-touch-icon" sizes="64x64" href="{{ asset('pwa/icons/ios/64.png') }}">
-    <link rel="apple-touch-icon" sizes="72x72" href="{{ asset('pwa/icons/ios/72.png') }}">
-    <link rel="apple-touch-icon" sizes="76x76" href="{{ asset('pwa/icons/ios/76.png') }}">
-    <link rel="apple-touch-icon" sizes="80x80" href="{{ asset('pwa/icons/ios/80.png') }}">
-    <link rel="apple-touch-icon" sizes="87x87" href="{{ asset('pwa/icons/ios/87.png') }}">
-    <link rel="apple-touch-icon" sizes="100x100" href="{{ asset('pwa/icons/ios/100.png') }}">
-    <link rel="apple-touch-icon" sizes="114x114" href="{{ asset('pwa/icons/ios/114.png') }}">
-    <link rel="apple-touch-icon" sizes="120x120" href="{{ asset('pwa/icons/ios/120.png') }}">
-    <link rel="apple-touch-icon" sizes="128x128" href="{{ asset('pwa/icons/ios/128.png') }}">
-    <link rel="apple-touch-icon" sizes="144x144" href="{{ asset('pwa/icons/ios/144.png') }}">
-    <link rel="apple-touch-icon" sizes="152x152" href="{{ asset('pwa/icons/ios/152.png') }}">
-    <link rel="apple-touch-icon" sizes="167x167" href="{{ asset('pwa/icons/ios/167.png') }}">
-    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('pwa/icons/ios/180.png') }}">
-    <link rel="apple-touch-icon" sizes="192x192" href="{{ asset('pwa/icons/ios/192.png') }}">
-    <link rel="apple-touch-icon" sizes="256x256" href="{{ asset('pwa/icons/ios/256.png') }}">
-    <link rel="apple-touch-icon" sizes="512x512" href="{{ asset('pwa/icons/ios/512.png') }}">
-    <link rel="apple-touch-icon" sizes="1024x1024" href="{{ asset('pwa/icons/ios/1024.png') }}">
-
-    <link href="{{ asset('pwa/icons/ios/1024.png') }}" sizes="1024x1024" rel="apple-touch-startup-image">
-    <link href="{{ asset('pwa/icons/ios/512.png') }}" sizes="512x512" rel="apple-touch-startup-image">
-    <link href="{{ asset('pwa/icons/ios/256.png') }}" sizes="256x256" rel="apple-touch-startup-image">
-    <link href="{{ asset('pwa/icons/ios/192.png') }}" sizes="192x192" rel="apple-touch-startup-image">
-
-    <!-- Scripts -->
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<style>
-    /* Centered Container */
-    .emoji-container {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 15px;
-        margin-bottom: 20px;
-    }
-
-    /* Emoji Styling */
-    .emoji {
-        width: 100px;
-        height: 100px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 50px;
-        font-weight: bold;
-        border-radius: 50%;
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
-        transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
-    }
-
-    .emoji:hover {
-        transform: scale(1.1);
-        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
-    }
-
-    /* /* Gradient Backgrounds */
-    .emoji:nth-child(1) {
-        background: linear-gradient(to bottom, #C94F4F, #E2B640);
-        color: white;
-    }
-
-    /* Blue-Purple */
-    .emoji:nth-child(2) {
-        background: linear-gradient(to right, #92FE9D, lightgreen);
-        color: white;
-    }
-
-    /* Red-Orange */
-    .emoji:nth-child(3) {
-        background: linear-gradient(to bottom, #B7AFC6, #041534);
-        color: white;
-    }
-
-    /* Yellow */
-    .emoji:nth-child(4) {
-        background: linear-gradient(to bottom, gray, #1E1E1E);
-        color: white;
-    }
-
-    /* Green */
-    .emoji:nth-child(5) {
-        background: linear-gradient(to bottom, #00C9FF, #92FE9D, #F5E9D9);
-        color: white;
-    }
-
-    /* Aqua */
-    */
-    /* Responsive: Smaller Emojis on Small Screens */
-    @media (max-width: 600px) {
-        .emoji {
-            width: 60px;
-            height: 60px;
-            font-size: 30px;
-        }
-    }
-
-    /* Call-to-Action Buttons */
-    .cta-button {
-        display: inline-block;
-        padding: 12px 24px;
-        font-size: 18px;
-        font-weight: bold;
-        border-radius: 8px;
-        text-align: center;
-        transition: transform 0.2s ease-in-out, background-color 0.3s;
-        box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.15);
-    }
-
-    .cta-button:hover {
-        transform: scale(1.05);
-    }
-
-    /* Get Started Button */
-    .get-started {
-        background-color: #2563EB;
-        color: white;
-    }
-
-    .get-started:hover {
-        background-color: #1E40AF;
-    }
-
-    /* Sign In Button */
-    .sign-in {
-        background-color: transparent;
-        color: #2563EB;
-        border: 2px solid #2563EB;
-    }
-
-    .sign-in:hover {
-        background-color: rgba(59, 130, 246, 0.2);
-    }
-
-    .sign-in:active {
-        background-color: rgba(59, 130, 246, 0.4);
-    }
-
-    .brand-name {
-        font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
-        font-size: 60px;
-        font-weight: 500;
-        text-transform: uppercase;
-        background: linear-gradient(to right, green, black);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        letter-spacing: 7px;
-    }
-
-    @media (max-width: 600px) {
-        .brand-name {
-            font-size: 24px;
-            letter-spacing: 1px;
-        }
-    }
-</style>
-
-<body class="font-sans text-gray-900 bg-gray-100">
-
-    <header class="container mx-auto text-center py-12 px-6">
-
-        <!-- Logo Section -->
-        <div class="flex justify-center mb-6">
-            {{-- <x-application-logo class="w-20 h-20 fill-current text-black-500" alt="Wacontacts Logo" /> --}}
-            <span class="brand-name">WACONTACTS</span>
-        </div>
-
-
-        <!-- Emoji Section -->
-        <div class="emoji-container">
-            <div class="emoji"> <img src="{{ asset('assets/images/Smile FF.webp') }}" alt="Smile Logo" style="width: 70px; height:70px;"></div>
-            <div class="emoji">
-                <x-application-logo class="w-30 h-30 fill-current text-white" />
+            {{-- Left Content --}}
+            <div class="flex-1 space-y-6">
+                <h1 class="text-4xl md:text-5xl font-bold leading-tight">
+                    Grow Your Business & Connect Instantly via
+                    <span class="text-green-500">WhatsApp 🚀</span>
+                </h1>
+                <p class="text-lg text-gray-600">
+                    Join thousands of sellers and buyers, promote faster with WaPoints, and build lasting connections on
+                    WhatsApp.
+                </p>
+                <div class="space-x-4">
+                    <a href="{{ route('register') }}"
+                        class="bg-green-500 text-white px-6 py-3 rounded-lg shadow hover:bg-green-600">
+                        Get Started Free
+                    </a>
+                    <a href="{{ route('login') }}"
+                        class="border-2 border-green-500 text-green-500 px-6 py-3 rounded-lg hover:bg-green-50">
+                        Sign In
+                    </a>
+                </div>
             </div>
-            <div class="emoji"><img src="{{ asset('assets/images/Couple FF.webp') }}" alt="Couple Logo" style="width: 70px; height:70px;"></div>
-            <div class="emoji"><img src="{{ asset('assets/images/Glass Fa.webp') }}" alt="Glass Logo" style=" width: 70px; height:70px;"></div>
-            <div class="emoji"><img src="{{ asset('assets/images/Angel FF.webp') }}" alt="Angel Logo" style="width: 70px; height:70px;height:;"></div>
+
+            {{-- Right Content (Hero Image + Overlays) --}}
+            <div class="flex-1 mt-10 md:mt-0 flex justify-center relative">
+                {{-- Hero Image --}}
+                <div class="relative">
+                    <img src="{{ asset('assets/images/hero.webp') }}" alt="Hero"
+                        class="max-w-sm rounded-xl shadow-md">
+
+                    {{-- Overlay: Follow Our Channel (top right of image) --}}
+                    <div
+                        class="absolute -top-8 right-1 w-[220px] bg-white/10 backdrop-blur-sm rounded-xl p-4 flex flex-col gap-2 shadow-lg">
+                        <h3 class="text-black-800 text-sm font-semibold">Follow Our Channel 📢</h3>
+                        <p class="text-gray-600 text-xs">Stay updated with WaContacts news and promotions.</p>
+                        <a href="https://whatsapp.com/channel/0029VbBnBAI0LKZEMRWHGt3L" target="_blank"
+                            class="bg-green-500 text-white px-3 py-2 rounded-md hover:bg-green-600 text-xs text-center"><i
+                                class="fab fa-whatsapp mr-2"></i>
+                            Follow Channel
+                        </a>
+                    </div>
+
+                    {{-- Overlay: Join Our Group (bottom left of image) --}}
+                    <div
+                        class="absolute -bottom-12 left-1 w-[220px] bg-white/10 backdrop-blur-sm rounded-xl p-4 flex flex-col gap-2 shadow-lg">
+                        <h3 class="text-black-800 text-sm font-semibold">Join Our Group 🚀</h3>
+                        <p class="text-gray-600 text-xs">Be part of the WaContacts community and connect with sellers &
+                            buyers.</p>
+                        <a href="https://chat.whatsapp.com/Ho3dx1Jlpx09TbxANuCaH8" target="_blank"
+                            class="bg-green-500 text-white px-3 py-2 rounded-md hover:bg-green-600 text-xs text-center"><i
+                                class="fab fa-whatsapp mr-2"></i>
+                            Join Group
+                        </a>
+                    </div>
+                </div>
+            </div>
         </div>
+    </section>
 
-        <!-- Call-to-Action Buttons -->
-        <div class="flex justify-center gap-4 mb-4">
-            <a class="cta-button get-started" href="{{ route('register') }}">
-                Get Started
-            </a>
-            <a class="cta-button sign-in" href="{{ route('login') }}">
-                Sign In
-            </a>
+    {{-- Why WaContacts --}}
+    <section class="max-w-7xl mx-auto py-16 px-6" id="categories">
+        <h2 class="text-3xl font-bold text-center mb-12">Why WaContacts</h2>
+        <div class="grid md:grid-cols-3 gap-8">
+            <div class="bg-white shadow rounded-xl p-6 text-center">
+                <h3 class="text-xl font-semibold mb-2">🔥 Boost Your Reach</h3>
+                <p class="text-gray-600">Get seen by thousands instantly.</p>
+            </div>
+            <div
+                class="bg-white shadow rounded-xl p-6 text-center transition transform hover:scale-105 hover:shadow-lg duration-300">
+                <h3 class="text-xl font-semibold mb-2">💬 WhatsApp-First</h3>
+                <p class="text-gray-600 mb-4">Direct chat with buyers & sellers.</p>
+
+                <!-- ✨ Explore Button with Animation -->
+                <a href="{{ route('explore') }}"
+                    class="inline-flex items-center justify-center px-6 py-2 text-white font-semibold rounded-full
+              bg-gradient-to-r from-green-500 to-emerald-600 shadow-md hover:shadow-lg hover:from-green-600 hover:to-emerald-700
+              transition-all duration-300 animate-bounce hover:animate-none">
+                    <i class="fas fa-compass mr-2"></i> Explore Now
+                </a>
+            </div>
+
+            <div class="bg-white shadow rounded-xl p-6 text-center">
+                <h3 class="text-xl font-semibold mb-2">💰 Earn WaPoints</h3>
+                <p class="text-gray-600">Promote faster by messaging & engaging.</p>
+            </div>
         </div>
+    </section>
 
-        <!-- Headline & Subtext -->
-        <div class="text-3xl font-bold text-gray-800 leading-tight mt-6">
-            Need More <span class="text-green-600">WhatsApp</span> Contacts or Viewers? We've Got You!
+    {{-- Featured Sellers (Locked Preview) --}}
+    <section id="preview" class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-6">
+
+            {{-- Section Heading --}}
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <span
+                    class="inline-block text-xs font-semibold tracking-wide uppercase text-green-600 bg-green-50 px-3 py-1 rounded-full mb-3">
+                    Preview
+                </span>
+                <h2 class="text-3xl md:text-4xl font-bold">
+                    Sign up to explore <span class="text-green-500">10,000+ sellers</span> & promotions
+                </h2>
+                <p class="mt-3 text-gray-600">
+                    Unlock full profiles, WhatsApp contacts, and promotions. Earn WaPoints as you connect.
+                </p>
+                <div class="mt-6">
+                    <a href="{{ route('register') }}"
+                        class="inline-flex items-center justify-center rounded-lg bg-green-500 text-white px-6 py-3 font-semibold hover:bg-green-600">
+                        Get Started Free
+                    </a>
+                </div>
+            </div>
+
+
+            {{-- Preview Grid --}}
+            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($preview['promotions'] as $seller)
+                    <article
+                        class="relative bg-white rounded-2xl shadow hover:shadow-lg transition overflow-hidden group">
+
+                        {{-- Card media --}}
+                        <div class="aspect-[16/10] w-full overflow-hidden">
+                            <img src="{{ asset($seller->image) }}" alt="{{ $seller->name }}"
+                                class="w-full h-full object-cover group-hover:scale-[1.03] transition" />
+                        </div>
+
+                        {{-- Card content --}}
+                        <div class="p-4">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-semibold text-lg text-gray-900">{{ $seller->name }}</h3>
+                                <span class="text-xs px-2 py-1 rounded-full bg-gray-100 text-gray-600">
+                                    {{ $seller['category'] ?? 'Category' }}
+                                </span>
+                            </div>
+                            <p class="mt-2 text-sm text-gray-500">
+                                {{ Str::limit($seller->description, 150) }}
+                            </p>
+                        </div>
+
+                        {{-- Lock Overlay for Guests --}}
+                        @guest
+                            <div
+                                class="absolute inset-0 bg-white/70 backdrop-blur-sm flex flex-col items-center justify-center text-center p-6">
+                                <div class="text-3xl mb-2">🔒</div>
+                                <p class="font-semibold text-gray-800">Sign up to view details & chat on WhatsApp</p>
+                                <p class="text-sm text-gray-600 mb-4">Join free to unlock full profiles & promotions</p>
+                                <a href="{{ route('register') }}"
+                                    class="inline-flex items-center justify-center rounded-lg bg-green-500 text-white px-4 py-2 font-semibold hover:bg-green-600">
+                                    Join Free
+                                </a>
+                            </div>
+                        @endguest
+                    </article>
+                @endforeach
+            </div>
+
+            {{-- CTA below grid --}}
+            <div class="text-center mt-10">
+                <a href="{{ route('explore') }}"
+                    class="inline-flex items-center justify-center rounded-lg border-2 border-green-500 text-green-600 px-6 py-3 font-semibold hover:bg-green-50">
+                    Explore Free
+                </a>
+            </div>
         </div>
-
-        <p class="text-gray-600 text-lg mt-4 max-w-2xl mx-auto">
-            Join us today to effortlessly add new friends, earn points, and elevate your profile visibility.
-            Let’s grow together and make meaningful connections!
-        </p>
-
-    </header>
-
-</body>
+    </section>
 
 
-<script src="{{ asset('/sw.js') }}"></script>
-<script>
-    if ("serviceWorker" in navigator) {
-        // Register a service worker hosted at the root of the
-        // site using the default scope.
-        navigator.serviceWorker.register("/sw.js").then(
-            (registration) => {
-                console.log("Service worker registration succeeded:", registration);
-            },
-            (error) => {
-                console.error(`Service worker registration failed: ${error}`);
-            },
-        );
-    } else {
-        console.error("Service workers are not supported.");
-    }
-</script>
 
-</body>
+    {{-- Trust Section --}}
+    <section class="bg-gray-50 py-16">
+        <div class="max-w-7xl mx-auto grid md:grid-cols-4 gap-8 text-center">
+            <div>
+                <h2 class="text-3xl font-bold text-green-500 count-up" data-target="{{ 10000 + $stats['users'] }}">0
+                </h2>
+                <p class="text-gray-600">Active Users</p>
 
-</html>
+            </div>
+            <div>
+                <h2 class="text-3xl font-bold text-green-500 count-up" data-target="50000">0</h2>
+                <p class="text-gray-600">WhatsApp Connections</p>
+            </div>
+            <div>
+                <h2 class="text-3xl font-bold text-green-500 count-up" data-target="{{ 2500 + $stats['promotions'] }}">
+                    0</h2>
+                <p class="text-gray-600">Live Promotions</p>
+            </div>
+            <div>
+                <h2 class="text-3xl font-bold text-green-500 count-up" data-target="25">0</h2>
+                <p class="text-gray-600">Countries</p>
+            </div>
+        </div>
+    </section>
+
+    {{-- Count-Up Script --}}
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const counters = document.querySelectorAll(".count-up");
+            const speed = 200; // smaller = faster
+
+            counters.forEach(counter => {
+                const updateCount = () => {
+                    const target = +counter.getAttribute("data-target");
+                    const count = +counter.innerText;
+
+                    const increment = Math.ceil(target / speed);
+
+                    if (count < target) {
+                        counter.innerText = count + increment;
+                        setTimeout(updateCount, 30);
+                    } else {
+                        counter.innerText = target.toLocaleString() + "+"; // add plus sign at the end
+                    }
+                };
+
+                // Trigger animation when section enters viewport
+                const observer = new IntersectionObserver((entries) => {
+                    if (entries[0].isIntersecting) {
+                        updateCount();
+                        observer.disconnect(); // run only once
+                    }
+                }, {
+                    threshold: 0.3
+                });
+
+                observer.observe(counter);
+            });
+        });
+    </script>
+
+
+    {{-- How It Works --}}
+    <section id="how-it-works" class="max-w-7xl mx-auto py-16 px-6">
+        <h2 class="text-3xl font-bold text-center mb-12">How It Works</h2>
+        <div class="grid md:grid-cols-3 gap-8">
+            <div class="bg-white shadow rounded-xl p-6 text-center">
+                <h3 class="text-xl font-semibold mb-2">1. Sign Up Free</h3>
+                <p class="text-gray-600">Create your WaContacts account in seconds.</p>
+            </div>
+            <div class="bg-white shadow rounded-xl p-6 text-center">
+                <h3 class="text-xl font-semibold mb-2">2. Browse or Promote</h3>
+                <p class="text-gray-600">Explore sellers or create your own promotion.</p>
+            </div>
+            <div class="bg-white shadow rounded-xl p-6 text-center">
+                <h3 class="text-xl font-semibold mb-2">3. Chat & Earn</h3>
+                <p class="text-gray-600">Connect on WhatsApp & earn WaPoints.</p>
+            </div>
+        </div>
+    </section>
+</x-guest-explore>

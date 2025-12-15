@@ -1,4 +1,6 @@
-<select {{ $attributes->merge(['class' => 'border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm']) }}>
+@props(['name' => 'state']) {{-- default name fallback --}}
+
+<select name="{{ $name }}" {{ $attributes->merge(['class' => 'border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm']) }}>
     <option disabled selected>--Select State--</option>
     <option value="Abia">Abia</option>
     <option value="Adamawa">Adamawa</option>

@@ -7,6 +7,7 @@ use App\Models\Promotion;
 use App\Models\wallet; // Import the wallet model
 use App\Models\Transaction; // Import the transaction model
 use Illuminate\Http\Request;
+use App\Models\Category;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail; // Import the Mail facade
 
@@ -15,9 +16,10 @@ class AdvertController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+   public function index()
     {
-        return view('pages.promotion.createads');
+        $categories = Category::all();
+        return view('pages.promotion.createads', compact('categories'));
     }
 
     /**
@@ -137,7 +139,8 @@ class AdvertController extends Controller
      */
     public function edit(string $id)
     {
-        //
+        $promotion = Promotion::findOrFail($id);
+        return view('pages.promotion.editads', compact('promotion'));
     }
 
     /**
@@ -145,7 +148,28 @@ class AdvertController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        $promotion = Promotion::findOrFail($id);
+
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'phone' => 'nullable|string|max:20',
+            'description' => 'nullable|string',
+            'image' => 'nullable|image|max:2048',
+        ]);
+
+        if ($request->hasFile('image')) {
+            $image = $request->file('image');
+            $filename = $image->store('', 'public');
+            $filepath = 'uploads/' . $filename;
+            $promotion->image = $filepath;
+        }
+
+        $promotion->name = $request->name;
+        $promotion->phone = $request->phone;
+        $promotion->description = $request->description;
+        $promotion->save();
+
+        return redirect()->route('ads')->with('success', 'Promotion updated successfully!');
     }
 
     /**
@@ -153,6 +177,9 @@ class AdvertController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        $promotion = Promotion::findOrFail($id);
+        $promotion->delete();
+
+        return redirect()->route('ads')->with('success', 'Promotion deleted successfully!');
     }
 }

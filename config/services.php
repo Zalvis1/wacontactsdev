@@ -36,13 +36,32 @@ return [
     ],
     
     'transactpay' => [
-        'api_key' => env(key: 'TRANSACTPAY_API_KEY'),
-        'encryption_key' => env('TRANSACTPAY_ENCRYPTION_KEY'),
-    ],
-    
+    'base_url'       => env('TRANSACTPAY_API_URL', 'https://payment-api-service.transactpay.ai'),
+    'api_key'        => env('TRANSACTPAY_API_KEY'),
+    'secret_key'     => env('TRANSACTPAY_SECRET_KEY'),   // for verify/webhooks
+    'encryption_key' => env('TRANSACTPAY_ENCRYPTION_KEY'),
+],
+
+'paystack' => [
+    'public_key' => env('PAYSTACK_PUBLIC_KEY'),
+    'secret_key' => env('PAYSTACK_SECRET_KEY'),
+],
+
+'flutterwave' => [
+    'public_key' => env('FLW_PUBLIC_KEY'),
+    'secret_key' => env('FLW_SECRET_KEY'),
+],
+
     'recaptcha' => [
         'sitekey' => env('RECAPTCHA_SITEKEY'),
         'secret' => env('RECAPTCHA_SECRET'),
     ],
+    
+'google' => [
+    'client_id'     => env('GOOGLE_CLIENT_ID'),
+    'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+    'redirect'      => env('GOOGLE_REDIRECT_URL'),
+],
+
 
 ];

@@ -1,245 +1,632 @@
-<x-defult-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Create Promotion') }}
-        </h2>
-    </x-slot>
-    <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/25.2.1/build/css/intlTelInput.min.css" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/25.2.1/build/js/intlTelInput.min.js"></script>
+<x-app-layout>
+    <x-flash-message />
 
-    <section class=" ">
-        <div class=" ">
+    <section class="min-h-screen bg-gray-50 py-10">
+        <div class="max-w-6xl mx-auto px-4">
+            <h1 class="text-3xl font-bold text-gray-800 mb-6">Create Promotion</h1>
 
-            @if ($errors->any())
-                @foreach ($errors->all() as $error)
-                    <div class="alert alert-danger">
-                        {{ $error }}
-                    </div>
-                @endforeach
-            @endif
+            @if (auth()->check() && auth()->user()->hasActivePlan())
+    @php
+        $user = auth()->user();
+        $remainingDays = now()->diffInDays($user->plan_expires_at, false);
+        $planName = ucfirst($user->plan_tier);
+    @endphp
 
-            <x-success-message :message="session('success')" />
-             <!-- Breadcrumb-->
-            <div class="container-fluid">
-                <ul class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="{{ route('home') }}">Home</a></li>
-                    <li class="breadcrumb-item text-success">Promotion </li>
-                </ul>
+    <div
+        x-data="{ show: true }"
+        {{-- x-init="setTimeout(() => show = false, 8000)" --}}
+        x-show="show"
+        x-transition
+        class="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg text-green-700 flex items-start gap-3 relative"
+    >
+        <div class="text-green-600">
+            🟢
+        </div>
+        <div>
+            <div class="font-semibold">
+                {{ $planName }} Plan Active
             </div>
+            <p class="text-sm mt-1">
+                You currently have an active <strong>{{ $planName }}</strong> plan.
+                You can post new promotions <strong>without extra payment</strong> until
+                <strong>{{ $user->plan_expires_at->format('M d, Y') }}</strong>
+                ({{ $remainingDays > 0 ? $remainingDays . ' day' . ($remainingDays === 1 ? '' : 's') : 'expiring soon' }} left).
+            </p>
+        </div>
+        <button @click="show = false"
+            class="absolute top-2 right-3 text-green-700 hover:text-green-900 transition">
+            ✖
+        </button>
+    </div>
+@endif
 
-            <div class="card mt-5">
-                <div class="card-header d-flex justify-content-between align-items-center ">
-                    <h5>Make Promotion</h5>
-                    <a href="{{ route('home') }}" class="btn btn-success"><i class="fas fa-arrow-left"></i> Go Back</a>
-                </div>
-                <div class="card-body">
-                    <div class="form-group">
-                        <x-input-label class="mb-2 mt-2" :value="__('Choose Promotion Type')" />
-                        <x-select-input name="promotion_type" id="promotion_type">
-                            <option value="direct">Direct WhatsApp Chat</option>
-                            <option value="group">Group Promotion</option>
-                        </x-select-input>
+
+            <form id="promotionForm" method="POST" action="{{ route('promotions.store') }}" enctype="multipart/form-data"
+                class="space-y-10">
+
+                @csrf
+
+                <!-- 🔸 PLAN SELECTION -->
+                <div>
+                    <h2 class="text-xl font-semibold text-gray-800 mb-3">Choose a Plan (Duration)</h2>
+
+                    <div id="planSlider"
+                        class="flex gap-4 overflow-x-auto snap-x scroll-smooth md:grid md:grid-cols-3 md:gap-5 pb-3">
+                        <!-- BASIC -->
+                        <label
+                            class="plan-card relative  snap-start border-2 border-gray-200 rounded-xl p-5 cursor-pointer hover:shadow-md transition bg-white min-w-[80%] md:min-w-0">
+                            <input type="radio" name="plan" value="basic" class="hidden" 
+               {{ request()->query('plan') === 'basic' ? 'checked' : '' }}>
+                            <div class="absolute top-3 right-3 text-xs text-gray-500">Flexible</div>
+                            <h3 class="text-lg font-bold text-green-600">Basic</h3>
+                            <p class="text-sm text-gray-600 mt-2">Pay with WaPoints for custom durations.</p>
+                            <ul class="text-xs text-gray-500 mt-2 space-y-1">
+                                <li>✔️ Choose your duration</li>
+                                <li>✔️ Pay per hours</li>
+                                <li>⚙️ 1 promotion per payment</li>
+                            </ul>
+                        </label>
+
+                        <!-- FEATURED -->
+                        <label
+                            class="plan-card relative  snap-start border-2 border-gray-200 rounded-xl p-5 cursor-pointer hover:shadow-md transition bg-white min-w-[80%] md:min-w-0">
+                            <input type="radio" name="plan" value="featured" class="hidden"  {{ request()->query('plan') === 'featured' ? 'checked' : '' }}>
+                            <div class="absolute top-3 right-3 text-xs text-yellow-600 font-semibold">₦19,999</div>
+                            <h3 class="text-lg font-bold text-yellow-600">Featured</h3>
+                            <p class="text-sm text-gray-600 mt-2">Fixed 30 days — Featured badge + top listing.</p>
+                            <ul class="text-xs text-gray-500 mt-2 space-y-1">
+                                <li>⭐ Featured badge</li>
+                                <li>🚀 Priority visibility</li>
+                                <li>🔓 Access WaContacts Extension</li>
+                            </ul>
+                        </label>
+
+                        <!-- PREMIUM -->
+                        <label
+                            class="plan-card relative  snap-start border-2 border-gray-200 rounded-xl p-5 cursor-pointer hover:shadow-md transition bg-white min-w-[80%] md:min-w-0">
+                            <input type="radio" name="plan" value="premium" class="hidden" {{ request()->query('plan') === 'premium' ? 'checked' : '' }}>
+                            <div class="absolute top-3 right-3 text-xs text-purple-600 font-semibold">₦39,999</div>
+                            <h3 class="text-lg font-bold text-purple-600">Premium</h3>
+                            <p class="text-sm text-gray-600 mt-2">Fixed 30 days — Homepage spotlight + CRM tools.</p>
+                            <ul class="text-xs text-gray-500 mt-2 space-y-1">
+                                <li>🏆 Homepage spotlight</li>
+                                <li>💬 WhatsApp Official CRM +</li>
+                                <li>⚡ Top ranking</li>
+                            </ul>
+                        </label>
                     </div>
 
-                    {{-- WhatsApp Promotion --}}
-                    <form action="{{ route('promotion.store') }}" method="post" enctype="multipart/form-data"
-                        id="DM">
-                        @csrf
-
-                        <div class="form-group">
-                            <x-input-label class="mb-2 mt-2" :value="__('Display Name')" />
-                            <x-text-input type="text" class="form-control" name="name" required>
-                            </x-text-input>
+                    <!-- DURATION + WALLET -->
+                    <div class="mt-6 grid md:grid-cols-3 gap-4 items-center">
+                        <div class="md:col-span-2" id="durationContainer">
+                            <x-promotion-duration-dropdown />
+                            <p class="text-xs text-gray-500 mt-1">Only editable for Basic plan</p>
                         </div>
-                        <div class="form-group">
-                            <x-input-label class="mb-2 mt-2" :value="__('WhatsApp Number')" />
-                            <x-text-input type="tel" class="form-control" name="phone" id="phone"
-                                :value="old('phone')" placeholder="Number" required maxlength="14" > </x-text-input>
+                        <div class="bg-white p-4 rounded-lg border text-sm shadow-sm">
+                            <div class="text-gray-500">Wallet Balance</div>
+                            <div class="text-lg font-semibold text-gray-900">
+                                ₦{{ number_format(auth()->user()->wallet->balance ?? 0) }}
+                            </div>
+                            <div class="mt-2 text-gray-500">Amount to Pay</div>
+                            <div id="amountToPay" class="text-lg font-semibold text-green-600">₦0</div>
                         </div>
-
-                        <div class="form-group">
-                            <x-input-label class="mb-2 mt-2" :value="__('Short Promotion Description')" />
-                            <textarea name="description" class="form-control" id="" cols="30" rows="10"
-                                :value="old('description')"
-                                placeholder="E.g Hey there! I'm MOW, fun to chat with, and love making new friends. Let's connect on WhatsApp!" required></textarea>
-                        </div>
-
-                        <div class="form-group">
-                            <x-input-label class="mb-2 mt-2" :value="__('Display Image Max-3MB')" />
-                            <input type="file" class="form-control border border-success btn btn-success" name="image" required> </input>
-                        </div>
-
-                        {{-- Gender --}}
-                        <div class="mt-4">
-                            <x-input-label class="mb-2 mt-2" :value="__('Prefered Gender For Contacts')" />
-                            <x-select-genders-input id="gender" class="block mt-1 w-full" name="gender" required />
-                        </div>
-
-                        {{-- State --}}
-                        <div class="mt-4">
-                            <x-input-label class="mb-2 mt-2" :value="__('Prefered State For Contacts')" />
-                            <x-select-states-input id="state" class="block mt-1 w-full" name="state" required />
-                        </div>
-
-                        <div class="form-group">
-                            <x-input-label class="mb-2 mt-2" :value="__('Duration')" />
-                            
-                            <!-- START: Custom Promotion Duration Dropdown -->
-                            <div x-data="{ open: false, selected: '', value: '' }" class="relative w-full">
-                                <div @click="open = !open" class="w-full bg-white border border-gray-300 rounded-lg shadow-sm px-4 py-2 text-left cursor-pointer flex justify-between items-center">
-                                    <div class="flex items-center space-x-2">
-                                        <template x-if="selected">
-                                            <span class="flex items-center">
-                                                <span x-text="selected"></span>
-                                                <img src="{{ asset('assets/images/wacoin.webp') }}" alt="WaCoin" class="h-5 w-5 ml-2">
-                                                </span>
-                                                </template>
-                                                <template x-if="!selected">
-                                                    <span>Select Promotion Duration</span>
-                                                    </template>
-                                                    </div>
-                                                    <svg class="w-5 h-5 ml-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                                                        </svg>
-                                                        </div>
-    <ul x-show="open" @click.away="open = false" class="absolute z-10 mt-2 w-full bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto">
-        @php
-            $options = [
-                ['label' => '6 Hours – 1000 WaPoints', 'value' => '6 hours'],
-                ['label' => '12 Hours – 1500 WaPoints', 'value' => '12 hours'],
-                ['label' => '24 Hours – 3000 WaPoints', 'value' => '24 hours'],
-                ['label' => '48 Hours – 6000 WaPoints', 'value' => '48 hours'],
-                ['label' => '72 Hours – 9000 WaPoints', 'value' => '72 hours'],
-                ['label' => '120 Hours – 12000 WaPoints', 'value' => '120 hours'],
-            ];
-        @endphp
-
-        @foreach ($options as $option)
-    <li @click.prevent="
-            selected = '{{ $option['label'] }}';
-            value = '{{ $option['value'] }}';
-            open = false
-        "
-        class="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center justify-between">
-        <span>{{ $option['label'] }}</span>
-        <img src="{{ asset('assets/images/wacoin.webp') }}" alt="WaPoint" class="h-5 w-5">
-    </li>
-@endforeach
-
-    </ul>
-
-    <input type="hidden" name="duration" x-model="value" required>
-</div>
-<p class="text-sm text-gray-500 mt-1">💡 Use WaPoints to promote </p>
-<!-- END: Custom Promotion Duration Dropdown -->
-
-                            
-                            <!--<x-select-input name="duration" required>-->
-                            <!--    <option value="">Promotion Duration</option>-->
-                            <!--    <option value="6 hours">6 hours @ 1000 <img src="{{ asset('assets/images/wacoin.webp') }}" alt="WaCoin" style="height: 28px;"> </option>-->
-                            <!--    <option value="12 hours">12 hours @ 1500 <img src="{{ asset('assets/images/wacoin.webp') }}" alt="WaCoin" style="height: 28px;"> </option>-->
-                            <!--    <option value="24 hours">24 hours @ 3000 <img src="{{ asset('assets/images/wacoin.webp') }}" alt="WaCoin" style="height: 28px;"> </option>-->
-                            <!--    <option value="48 hours">48 hours @ 6000 <img src="{{ asset('assets/images/wacoin.webp') }}" alt="WaCoin" style="height: 28px;"> </option>-->
-                            <!--    <option value="72 hours">72 hours @ 9000<img src="{{ asset('assets/images/wacoin.webp') }}" alt="WaCoin" style="height: 28px;"> </option>-->
-                            <!--    <option value="120 hours">120 hours @ 12000 <img src="{{ asset('assets/images/wacoin.webp') }}" alt="WaCoin" style="height: 28px;"> </option>-->
-                            <!--</x-select-input>-->
-                        </div><br>
-                        <x-primary-button class="btn btn-success mb-2 mt-2">Submit</x-primary-button>
-                    </form>
-
-                     {{-- Group Promotion --}}
-                    <form action="{{ route('groupromotion.store') }}" method="post" enctype="multipart/form-data" style="display: none"
-                        id="group">
-                        @csrf
-
-                        <div class="form-group">
-                            <x-input-label class="mb-2 mt-2" :value="__('Display Name')" />
-                            <x-text-input type="text" class="form-control" name="name" required>
-                            </x-text-input>
-                        </div>
-                        <div class="form-group">
-                            <x-input-label class="mb-2 mt-2" :value="__('Group Description')" />
-                            <textarea name="description" class="form-control" id="" cols="30" rows="10"
-                                :value="old('description')"
-                                placeholder="E.g Hey there! I'm MOW, fun to chat with, and love making new friends. Let's connect on WhatsApp!" required></textarea>
-                        </div>
-                        <div class="form-group">
-                            <x-input-label class="mb-2 mt-2" :value="__('Group Link')" />
-                            <x-text-input type="text" class="form-control" name="link" required> </x-text-input>
-                        </div>
-                        <div class="form-group">
-                            <x-input-label class="mb-2 mt-2" :value="__('Display Image Max-3MB')" />
-                            <x-text-input type="file" class="form-control" name="image" required> </x-text-input>
-                        </div>
-
-                        {{-- Gender --}}
-                        <div class="mt-4">
-                            <x-input-label class="mb-2 mt-2" :value="__('Prefered Gender For Contacts')" />
-                            <x-select-genders-input id="gender" class="block mt-1 w-full" name="gender" required />
-                        </div>
-
-                        {{-- State --}}
-                        <div class="mt-4">
-                            <x-input-label class="mb-2 mt-2" :value="__('Prefered State For Contacts')" />
-                            <x-select-states-input id="state" class="block mt-1 w-full" name="state" required />
-                        </div>
-
-                        <div class="form-group">
-                            <x-input-label class="mb-2 mt-2" :value="__('Duration')" />   
-                            <x-promotion-duration-dropdown />   
-                        </div>
-                        <x-primary-button class="btn btn-success mb-2 mt-2">Submit</x-primary-button>
-                    </form>
-
+                    </div>
                 </div>
-            </div>
+
+                <!-- 🔹 PROMOTION TYPE -->
+                <div>
+                    <h2 class="text-lg font-semibold mb-4 text-gray-800">Promotion Type</h2>
+                    <div class="flex gap-6 flex-wrap">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="promotion_type" value="normal" checked
+                                class="text-green-600 focus:ring-green-500">
+                            <span class="text-gray-700 font-medium">Normal Promotion</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="promotion_type" value="group"
+                                class="text-green-600 focus:ring-green-500">
+                            <span class="text-gray-700 font-medium">Group Promotion</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- LEFT FORM SECTION -->
+                    <div class="lg:col-span-2 space-y-6 bg-white p-6 rounded-xl shadow-sm">
+                        <div id="promotionFields" class="space-y-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Title *</label>
+                                <input type="text" name="name" id="title" required
+                                    class="w-full border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500"
+                                    placeholder="What are you promoting?" />
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Description *</label>
+                                <textarea name="description" id="description" rows="4" required
+                                    class="w-full border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500"
+                                    placeholder="Describe your promotion..."></textarea>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <!-- CATEGORY -->
+                                <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
+                                    <label
+                                        class="block mb-2 text-sm font-semibold text-gray-700 flex items-center gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-green-500"
+                                            fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M3 4a1 1 0 011-1h4a1 1 0 01.894.553L10 6h10a1 1 0 011 1v11a1 1 0 01-1 1H4a1 1 0 01-1-1V4z" />
+                                        </svg>
+                                        Category *
+                                    </label>
+                                    <select name="category_id" id="category"
+                                        class="w-full border border-gray-300 rounded-lg bg-gray-50 focus:bg-white focus:ring-2 focus:ring-green-500 focus:border-green-500 transition text-sm py-2 px-3"
+                                        required>
+                                        <option value="">Select a category</option>
+                                        @foreach ($categories as $category)
+                                            <option value="{{ $category->id }}">{{ $category->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                <!-- LOCATION -->
+                                <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
+                                    <label
+                                        class="block mb-2 text-sm font-semibold text-gray-700 flex items-center gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-green-500"
+                                            fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M12 11c0 1.105-.895 2-2 2s-2-.895-2-2 .895-2 2-2 2 .895 2 2zM12 2a10 10 0 00-9.95 9H2a10 10 0 0110-10z" />
+                                        </svg>
+                                        State *
+                                    </label>
+                                    <x-select-state-input name="location"
+                                        class="w-full border border-gray-300 rounded-lg bg-gray-50 focus:bg-white focus:ring-2 focus:ring-green-500 focus:border-green-500 transition text-sm py-2 px-3" />
+                                </div>
+                            </div>
+
+
+                            <div>
+                                <label class="block mb-2 text-sm font-medium text-gray-700">Images</label>
+                                <div id="dropzone"
+                                    class="w-full p-6 border-2 border-dashed border-gray-300 rounded-lg text-center cursor-pointer hover:border-green-500 transition">
+                                    <p class="text-gray-500">Drop images here or click to upload</p>
+                                        <input type="file" name="images" id="images"  accept="image/*" hidden>
+
+                                    <button type="button" onclick="document.getElementById('images').click()"
+                                        class="mt-3 bg-green-500 text-white text-sm px-4 py-2 rounded-md hover:bg-green-600">Choose
+                                        Files</button>
+                                </div>
+                                <div id="previewImages" class="mt-4 grid grid-cols-3 gap-3"></div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block mb-2 text-sm text-gray-700">Product Price (optional)</label>
+                                    <div class="flex items-center border rounded-lg">
+                                        <select name="currency"
+                                            class="border-r border-gray-300 p-2 text-gray-600 focus:outline-none">
+                                            <option value="NGN">NGN</option>
+                                        </select>
+                                        <input type="number" step="0.01" name="price" placeholder="0.00"
+                                            class="flex-1 border-none p-2 rounded-r-lg focus:ring-green-500 focus:border-green-500">
+                                    </div>
+                                </div>
+
+                                <!-- Contact / Link field -->
+                                <div id="contactField">
+                                    <label class="block mb-2 text-sm text-gray-700 contact-label">WhatsApp Number
+                                        *</label>
+                                    <input type="text" name="phone" id="phone" required
+                                        placeholder="+234..."
+                                        class="w-full border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500">
+                                    <p class="text-xs text-gray-500 mt-1 contact-hint">Include your country code.</p>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block mb-2 text-sm text-gray-700">Tags (comma-separated)</label>
+                                <input type="text" name="tags" id="tags" placeholder="e.g. fashion, tech"
+                                    class="w-full border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500">
+                            </div>
+                        </div>
+
+                        <!-- SUBMIT -->
+                        <!--<div class="flex justify-end mt-8">-->
+                        <!--    <button type="submit" id="submitBtn"-->
+                        <!--        class="flex items-center gap-2 bg-green-500 text-white px-6 py-2 rounded-lg shadow hover:bg-green-600">-->
+                        <!--        🚀 Publish Promotion-->
+                        <!--    </button>-->
+                        <!--</div>-->
+                        <div class="flex justify-end mt-8">
+                        <button type="submit" id="submitBtn"
+    class="flex items-center gap-2 bg-green-500 text-white px-6 py-2 rounded-lg shadow hover:bg-green-600">
+    <div id="loader" class="spinner hidden"></div>
+    <span id="btnText">🚀 Publish Promotion</span>
+</button>
+                        </div>
+
+
+                        <style>
+.spinner {
+  border: 3px solid #ffffff40;
+  border-top: 3px solid white;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+  100% { transform: rotate(360deg); }
+}
+</style>
+
+                    </div>
+
+                    <!-- RIGHT SIDEBAR -->
+                    <div class="space-y-6">
+                        <div class="bg-white rounded-2xl shadow-sm p-6">
+                            <h3 class="font-semibold text-gray-800 mb-3">💡 Tips for Success</h3>
+                            <ul class="space-y-2 text-sm text-gray-600">
+                                <li>✅ Use high-quality visuals.</li>
+                                <li>✅ Write a clear title & description.</li>
+                                <li>✅ Add relevant tags & pick the right category.</li>
+                                <li>✅ Respond quickly on WhatsApp.</li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-white rounded-2xl shadow-sm p-6">
+                            <h3 class="font-semibold text-gray-800 mb-3">🖼️ Live Preview</h3>
+                            <div id="livePreview"
+                                class="border border-gray-200 rounded-lg p-4 text-center text-gray-500">
+                                Fill out the form to see a live preview.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
         </div>
     </section>
 
     <script>
-        document.getElementById('promotion_type').addEventListener("change", function(e) {
-            if (e.target.value === 'group') {
-                document.getElementById('DM').style.display = 'none';
-                document.getElementById('group').style.display = 'block';
-            } else {
-                document.getElementById('group').style.display = 'none';
-                document.getElementById('DM').style.display = 'block'
+        document.addEventListener('DOMContentLoaded', () => {
+            // === 1️⃣ Promotion Type Toggle (Normal / Group) ===
+            const typeRadios = document.querySelectorAll('input[name="promotion_type"]');
+            const contactField = document.getElementById('contactField');
+            const groupBanner = document.getElementById('groupBanner');
+            const preview = document.getElementById('livePreview');
+
+            function toggleContactField() {
+                const type = document.querySelector('input[name="promotion_type"]:checked')?.value;
+                if (type === 'group') {
+                    contactField.innerHTML = `
+        <label class="block mb-2 text-sm text-gray-700">Group WhatsApp Link *</label>
+        <input type="url" name="link" id="group_link" required placeholder="https://chat.whatsapp.com/..."
+          class="w-full border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500">
+        <p class="text-xs text-gray-500 mt-1">Provide your WhatsApp group invite link.</p>`;
+                    groupBanner?.classList.remove('hidden');
+                } else {
+                    contactField.innerHTML = `
+        <label class="block mb-2 text-sm text-gray-700">WhatsApp Number *</label>
+        <input type="text" name="phone" id="phone" required placeholder="+234..."
+          class="w-full border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500">
+        <p class="text-xs text-gray-500 mt-1">Include your country code.</p>`;
+                    groupBanner?.classList.add('hidden');
+                }
+                updatePreview();
+            }
+
+            typeRadios.forEach(r => r.addEventListener('change', toggleContactField));
+            toggleContactField();
+
+            // === 2️⃣ Live Preview Update ===
+            function updatePreview() {
+                const type = document.querySelector('input[name="promotion_type"]:checked')?.value;
+                if (type === 'group') {
+                    const title = document.getElementById('title')?.value || 'Group Title';
+                    const desc = document.getElementById('description')?.value || 'Group details will appear here.';
+                    const link = document.getElementById('group_link')?.value || 'https://chat.whatsapp.com/...';
+                    preview.innerHTML = `
+        <h3 class="text-lg font-semibold text-green-600">${title}</h3>
+        <p class="text-gray-600 text-sm mt-1">${desc}</p>
+        <a href="${link}" target="_blank" class="inline-block mt-3 text-sm text-green-500 underline">Join Group</a>`;
+                } else {
+                    const title = document.getElementById('title')?.value || 'Promotion Title';
+                    const desc = document.getElementById('description')?.value ||
+                        'Promotion details will appear here.';
+                    const cat = document.getElementById('category');
+                    const categoryText = cat ? cat.options[cat.selectedIndex]?.text : 'N/A';
+                    preview.innerHTML = `
+        <h3 class="text-lg font-semibold text-green-600">${title}</h3>
+        <p class="text-gray-600 text-sm mt-1">${desc}</p>
+        <p class="text-gray-500 text-xs mt-2">Category: ${categoryText}</p>`;
+                }
+            }
+
+            ['title', 'description', 'category'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener('input', updatePreview);
+            });
+
+            // === 3️⃣ Plan & Duration Logic ===
+    //         const planCards = document.querySelectorAll('.plan-card');
+    //         const amountEl = document.getElementById('amountToPay');
+    //         const submitBtn = document.getElementById('submitBtn');
+    //         const durationContainer = document.querySelector('#durationContainer');
+    //         const walletBalance = {{ auth()->user()->wallet->balance ?? 0 }};
+    //         const userHasPlan = {{ auth()->user()->hasActivePlan() ? 'true' : 'false' }};
+    //         const userCurrentPlan = "{{ auth()->user()->plan_tier ?? 'basic' }}";
+
+
+    //         const PRICES = {
+    //             basic: 0,
+    //             featured: 19999,
+    //             premium: 39999
+    //         };
+    //         const DURATION_RATES = {
+    //             '6 hours': 1000,
+    //             '12 hours': 1500,
+    //             '24 hours': 3000,
+    //             '48 hours': 6000,
+    //             '72 hours': 9000,
+    //             '120 hours': 12000
+    //         };
+
+    //         function getDurationValue() {
+    //             const input = document.querySelector('input[name="duration"]');
+    //             return input?.value || '6 hours';
+    //         }
+
+    //         function highlightPlan(card, color) {
+    //             planCards.forEach(c => c.classList.remove('ring-4', 'ring-green-500', 'ring-yellow-500',
+    //                 'ring-purple-500'));
+    //             card.classList.add('ring-4', color);
+    //         }
+
+    //         function updateAmount() {
+    // const selectedPlan = document.querySelector('input[name="plan"]:checked')?.value;
+    // const hiddenDuration = document.querySelector('input[name="duration"]');
+    // let amount = 0;
+
+    // if (!selectedPlan) return;
+
+    // // 🧭 Determine duration & plan
+    // if (selectedPlan === 'basic') {
+    //     durationContainer.classList.remove('opacity-50');
+    //     const dur = getDurationValue();
+    //     amount = DURATION_RATES[dur] || 0;
+    // } else {
+    //     // For featured or premium
+    //     durationContainer.classList.add('opacity-50');
+    //     if (hiddenDuration) hiddenDuration.value = '30 days';
+    //     amount = PRICES[selectedPlan] || 0;
+    // }
+
+    /**
+     * 🔁 Plan logic synced with backend:
+     * - If user already has an active plan of equal or higher tier → free (₦0)
+     * - If upgrading (e.g., Featured → Premium) → pay the difference
+     */
+//     if (userHasPlan && selectedPlan !== 'basic') {
+//         const currentTier = userCurrentPlan; // e.g. 'featured', 'premium', 'basic'
+//         const currentPrice = PRICES[currentTier] || 0;
+//         const newPrice = PRICES[selectedPlan] || 0;
+
+//         if (newPrice <= currentPrice) {
+//             // same tier or downgrade → free
+//             amount = 0;
+//         } else {
+//             // upgrade → pay only the difference
+//             amount = newPrice - currentPrice;
+//         }
+//     }
+
+//     // 💰 Update display
+//     amountEl.textContent = '₦' + amount.toLocaleString();
+
+//     // 🔒 Disable if wallet is insufficient
+//     const insufficient = walletBalance < amount && amount > 0;
+//     submitBtn.disabled = insufficient;
+//     submitBtn.classList.toggle('opacity-50', insufficient);
+// }
+
+
+//             planCards.forEach(card => {
+//                 const input = card.querySelector('input[name="plan"]');
+//                 card.addEventListener('click', () => {
+//                     input.checked = true;
+//                     if (input.value === 'basic') highlightPlan(card, 'ring-green-500');
+//                     if (input.value === 'featured') highlightPlan(card, 'ring-yellow-500');
+//                     if (input.value === 'premium') highlightPlan(card, 'ring-purple-500');
+//                     updateAmount();
+//                 });
+//             });
+
+//             // Observe Alpine dropdown (for dynamic duration updates)
+//             const observer = new MutationObserver(updateAmount);
+//             observer.observe(durationContainer, {
+//                 childList: true,
+//                 subtree: true
+//             });
+//             document.addEventListener('change', e => {
+//                 if (e.target.name === 'duration') updateAmount();
+//             });
+
+//             updateAmount();
+
+// === 3️⃣ Plan & Duration Logic ===
+const planCards = document.querySelectorAll('.plan-card');
+const amountEl = document.getElementById('amountToPay');
+const submitBtn = document.getElementById('submitBtn');
+const durationContainer = document.querySelector('#durationContainer');
+const walletBalance = {{ auth()->user()->wallet->balance ?? 0 }};
+const userHasPlan = {{ auth()->user()->hasActivePlan() ? 'true' : 'false' }};
+const userCurrentPlan = "{{ auth()->user()->plan_tier ?? 'basic' }}";
+
+const PRICES = {
+    basic: 0,
+    featured: 19999,
+    premium: 39999
+};
+const DURATION_RATES = {
+    '6 hours': 1000,
+    '12 hours': 1500,
+    '24 hours': 3000,
+    '48 hours': 6000,
+    '72 hours': 9000,
+    '120 hours': 12000
+};
+
+function getDurationValue() {
+    const input = document.querySelector('input[name="duration"]');
+    return input?.value || '6 hours';
+}
+
+function highlightPlan(card, color) {
+    planCards.forEach(c => c.classList.remove('ring-4', 'ring-green-500', 'ring-yellow-500', 'ring-purple-500'));
+    card.classList.add('ring-4', color);
+}
+
+function updateAmount() {
+    const selectedPlan = document.querySelector('input[name="plan"]:checked')?.value;
+    const hiddenDuration = document.querySelector('input[name="duration"]');
+    let amount = 0;
+
+    if (!selectedPlan) return;
+
+    // 🧭 Determine duration & plan
+    if (selectedPlan === 'basic') {
+        durationContainer.classList.remove('opacity-50');
+        const dur = getDurationValue();
+        amount = DURATION_RATES[dur] || 0;
+    } else {
+        // For featured or premium
+        durationContainer.classList.add('opacity-50');
+        if (hiddenDuration) hiddenDuration.value = '30 days';
+        amount = PRICES[selectedPlan] || 0;
+    }
+
+    /**
+     * 🔁 Plan logic synced with backend:
+     * - If user already has an active plan of equal or higher tier → free (₦0)
+     * - If upgrading (e.g., Featured → Premium) → pay the difference
+     */
+    if (userHasPlan && selectedPlan !== 'basic') {
+        const currentTier = userCurrentPlan; // e.g. 'featured', 'premium', 'basic'
+        const currentPrice = PRICES[currentTier] || 0;
+        const newPrice = PRICES[selectedPlan] || 0;
+
+        if (newPrice <= currentPrice) {
+            // same tier or downgrade → free
+            amount = 0;
+        } else {
+            // upgrade → pay only the difference
+            amount = newPrice - currentPrice;
+        }
+    }
+
+    // 💰 Update display
+    amountEl.textContent = '₦' + amount.toLocaleString();
+
+    // 🔒 Disable if wallet is insufficient
+    const insufficient = walletBalance < amount && amount > 0;
+    submitBtn.disabled = insufficient;
+    submitBtn.classList.toggle('opacity-50', insufficient);
+}
+
+// --- Plan Card Clicks ---
+planCards.forEach(card => {
+    const input = card.querySelector('input[name="plan"]');
+    card.addEventListener('click', () => {
+        input.checked = true;
+        if (input.value === 'basic') highlightPlan(card, 'ring-green-500');
+        if (input.value === 'featured') highlightPlan(card, 'ring-yellow-500');
+        if (input.value === 'premium') highlightPlan(card, 'ring-purple-500');
+        updateAmount();
+    });
+});
+
+// --- Observe Alpine dropdown (for dynamic duration updates) ---
+const observer = new MutationObserver(updateAmount);
+observer.observe(durationContainer, {
+    childList: true,
+    subtree: true
+});
+document.addEventListener('change', e => {
+    if (e.target.name === 'duration') updateAmount();
+});
+
+// --- Pre-select plan from query string ---
+const urlParams = new URLSearchParams(window.location.search);
+const planFromQuery = urlParams.get('plan'); // e.g., 'premium', 'featured', 'basic'
+
+if (planFromQuery) {
+    const preSelectInput = document.querySelector(`input[name="plan"][value="${planFromQuery}"]`);
+    if (preSelectInput) {
+        preSelectInput.checked = true;
+        const card = preSelectInput.closest('.plan-card');
+        if (card) {
+            if (planFromQuery === 'basic') highlightPlan(card, 'ring-green-500');
+            if (planFromQuery === 'featured') highlightPlan(card, 'ring-yellow-500');
+            if (planFromQuery === 'premium') highlightPlan(card, 'ring-purple-500');
+        }
+    }
+}
+
+updateAmount(); // initial amount calculation
+
+
+            // === 4️⃣ Image Upload + Drag & Drop Preview ===
+            const imageInput = document.getElementById('images');
+            const previewContainer = document.getElementById('previewImages');
+            const dropzone = document.getElementById('dropzone');
+
+            if (imageInput && previewContainer) {
+                imageInput.addEventListener('change', function() {
+                    previewContainer.innerHTML = '';
+                    Array.from(this.files).forEach(file => {
+                        if (!file.type.startsWith('image/')) return;
+                        const reader = new FileReader();
+                        reader.onload = e => {
+                            const img = document.createElement('img');
+                            img.src = e.target.result;
+                            img.className = 'w-full h-32 object-cover rounded-lg border';
+                            previewContainer.appendChild(img);
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                });
+            }
+
+            if (dropzone) {
+                dropzone.addEventListener('dragover', e => {
+                    e.preventDefault();
+                    dropzone.classList.add('border-green-500', 'bg-green-50');
+                });
+                dropzone.addEventListener('dragleave', () => {
+                    dropzone.classList.remove('border-green-500', 'bg-green-50');
+                });
+                dropzone.addEventListener('drop', e => {
+                    e.preventDefault();
+                    dropzone.classList.remove('border-green-500', 'bg-green-50');
+                    imageInput.files = e.dataTransfer.files;
+                    imageInput.dispatchEvent(new Event('change'));
+                });
             }
         });
+        
+document.getElementById("promotionForm").addEventListener("submit", function () {
+    const btn = document.getElementById("submitBtn");
+    
+    document.getElementById("loader").classList.remove("hidden"); // show spinner
+    document.getElementById("btnText").textContent = "Publishing..."; // change only the text
+    
+    btn.disabled = true;
+    btn.classList.add("opacity-50", "cursor-not-allowed");
+});
+
     </script>
 
-    {{-- <script>
-        document.getElementById('promotion_type').addEventListener("change", function(e) {
-            const groupFields = document.querySelectorAll('.group');
-            const DMFields = document.querySelectorAll('.DM');
-
-            if (e.target.value === 'links') {
-                groupFields.forEach(field => {
-                    field.style.display = 'none';
-                    field.querySelector('input, textarea').removeAttribute('required');
-                });
-                DMFields.forEach(field => {
-                    field.style.display = 'block';
-                    field.querySelector('input, textarea').setAttribute('required', 'required');
-                });
-            } else {
-                DMFields.forEach(field => {
-                    field.style.display = 'none';
-                    field.querySelector('input, textarea').removeAttribute('required');
-                });
-                groupFields.forEach(field => {
-                    field.style.display = 'block';
-                    field.querySelector('input, textarea').setAttribute('required', 'required');
-                });
-            }
-        });
-    </script> --}}
-
-    <script>
-        const phoneInputField = document.querySelector("#phone");
-        const phoneInput = window.intlTelInput(phoneInputField, {
-            utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/25.2.1/build/js/utils.min.js",
-        });
-    </script>
-</x-defult-layout>
+</x-app-layout>

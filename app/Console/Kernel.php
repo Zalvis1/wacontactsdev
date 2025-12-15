@@ -12,6 +12,8 @@ class Kernel extends ConsoleKernel
         // Schedule the command to run every minute
         $schedule->command('app:update-promotion-status')->everyMinute();
     }
+    
+    
 
     protected function commands()
     {
