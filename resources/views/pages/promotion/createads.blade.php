@@ -6,43 +6,39 @@
             <h1 class="text-3xl font-bold text-gray-800 mb-6">Create Promotion</h1>
 
             @if (auth()->check() && auth()->user()->hasActivePlan())
-    @php
-        $user = auth()->user();
-        $remainingDays = now()->diffInDays($user->plan_expires_at, false);
-        $planName = ucfirst($user->plan_tier);
-    @endphp
+                @php
+                    $user = auth()->user();
+                    $remainingDays = now()->diffInDays($user->plan_expires_at, false);
+                    $planName = ucfirst($user->plan_tier);
+                @endphp
 
-    <div
-        x-data="{ show: true }"
-        {{-- x-init="setTimeout(() => show = false, 8000)" --}}
-        x-show="show"
-        x-transition
-        class="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg text-green-700 flex items-start gap-3 relative"
-    >
-        <div class="text-green-600">
-            🟢
-        </div>
-        <div>
-            <div class="font-semibold">
-                {{ $planName }} Plan Active
-            </div>
-            <p class="text-sm mt-1">
-                You currently have an active <strong>{{ $planName }}</strong> plan.
-                You can post new promotions <strong>without extra payment</strong> until
-                <strong>{{ $user->plan_expires_at->format('M d, Y') }}</strong>
-                ({{ $remainingDays > 0 ? $remainingDays . ' day' . ($remainingDays === 1 ? '' : 's') : 'expiring soon' }} left).
-            </p>
-        </div>
-        <button @click="show = false"
-            class="absolute top-2 right-3 text-green-700 hover:text-green-900 transition">
-            ✖
-        </button>
-    </div>
-@endif
+                <div x-data="{ show: true }" {{-- x-init="setTimeout(() => show = false, 8000)" --}} x-show="show" x-transition
+                    class="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg text-green-700 flex items-start gap-3 relative">
+                    <div class="text-green-600">
+                        🟢
+                    </div>
+                    <div>
+                        <div class="font-semibold">
+                            {{ $planName }} Plan Active
+                        </div>
+                        <p class="text-sm mt-1">
+                            You currently have an active <strong>{{ $planName }}</strong> plan.
+                            You can post new promotions <strong>without extra payment</strong> until
+                            <strong>{{ $user->plan_expires_at->format('M d, Y') }}</strong>
+                            ({{ $remainingDays > 0 ? $remainingDays . ' day' . ($remainingDays === 1 ? '' : 's') : 'expiring soon' }}
+                            left).
+                        </p>
+                    </div>
+                    <button @click="show = false"
+                        class="absolute top-2 right-3 text-green-700 hover:text-green-900 transition">
+                        ✖
+                    </button>
+                </div>
+            @endif
 
 
-            <form id="promotionForm" method="POST" action="{{ route('promotions.store') }}" enctype="multipart/form-data"
-                class="space-y-10">
+            <form id="promotionForm" method="POST" action="{{ route('promotions.store') }}"
+                enctype="multipart/form-data" class="space-y-10">
 
                 @csrf
 
@@ -55,8 +51,8 @@
                         <!-- BASIC -->
                         <label
                             class="plan-card relative  snap-start border-2 border-gray-200 rounded-xl p-5 cursor-pointer hover:shadow-md transition bg-white min-w-[80%] md:min-w-0">
-                            <input type="radio" name="plan" value="basic" class="hidden" 
-               {{ request()->query('plan') === 'basic' ? 'checked' : '' }}>
+                            <input type="radio" name="plan" value="basic" class="hidden"
+                                {{ request()->query('plan') === 'basic' ? 'checked' : '' }}>
                             <div class="absolute top-3 right-3 text-xs text-gray-500">Flexible</div>
                             <h3 class="text-lg font-bold text-green-600">Basic</h3>
                             <p class="text-sm text-gray-600 mt-2">Pay with WaPoints for custom durations.</p>
@@ -70,7 +66,8 @@
                         <!-- FEATURED -->
                         <label
                             class="plan-card relative  snap-start border-2 border-gray-200 rounded-xl p-5 cursor-pointer hover:shadow-md transition bg-white min-w-[80%] md:min-w-0">
-                            <input type="radio" name="plan" value="featured" class="hidden"  {{ request()->query('plan') === 'featured' ? 'checked' : '' }}>
+                            <input type="radio" name="plan" value="featured" class="hidden"
+                                {{ request()->query('plan') === 'featured' ? 'checked' : '' }}>
                             <div class="absolute top-3 right-3 text-xs text-yellow-600 font-semibold">₦19,999</div>
                             <h3 class="text-lg font-bold text-yellow-600">Featured</h3>
                             <p class="text-sm text-gray-600 mt-2">Fixed 30 days — Featured badge + top listing.</p>
@@ -84,7 +81,8 @@
                         <!-- PREMIUM -->
                         <label
                             class="plan-card relative  snap-start border-2 border-gray-200 rounded-xl p-5 cursor-pointer hover:shadow-md transition bg-white min-w-[80%] md:min-w-0">
-                            <input type="radio" name="plan" value="premium" class="hidden" {{ request()->query('plan') === 'premium' ? 'checked' : '' }}>
+                            <input type="radio" name="plan" value="premium" class="hidden"
+                                {{ request()->query('plan') === 'premium' ? 'checked' : '' }}>
                             <div class="absolute top-3 right-3 text-xs text-purple-600 font-semibold">₦39,999</div>
                             <h3 class="text-lg font-bold text-purple-600">Premium</h3>
                             <p class="text-sm text-gray-600 mt-2">Fixed 30 days — Homepage spotlight + CRM tools.</p>
@@ -192,7 +190,7 @@
                                 <div id="dropzone"
                                     class="w-full p-6 border-2 border-dashed border-gray-300 rounded-lg text-center cursor-pointer hover:border-green-500 transition">
                                     <p class="text-gray-500">Drop images here or click to upload</p>
-                                        <input type="file" name="images" id="images"  accept="image/*" hidden>
+                                    <input type="file" name="images" id="images" accept="image/*" hidden>
 
                                     <button type="button" onclick="document.getElementById('images').click()"
                                         class="mt-3 bg-green-500 text-white text-sm px-4 py-2 rounded-md hover:bg-green-600">Choose
@@ -240,28 +238,30 @@
                         <!--    </button>-->
                         <!--</div>-->
                         <div class="flex justify-end mt-8">
-                        <button type="submit" id="submitBtn"
-    class="flex items-center gap-2 bg-green-500 text-white px-6 py-2 rounded-lg shadow hover:bg-green-600">
-    <div id="loader" class="spinner hidden"></div>
-    <span id="btnText">🚀 Publish Promotion</span>
-</button>
+                                <button type="submit" id="submitBtn"
+                                    class="flex items-center gap-2 bg-green-500 text-white px-6 py-2 rounded-lg shadow hover:bg-green-600">
+                                    <div id="loader" class="spinner hidden"></div>
+                                    <span id="btnText">🚀 Publish Promotion</span>
+                                </button>
                         </div>
 
 
                         <style>
-.spinner {
-  border: 3px solid #ffffff40;
-  border-top: 3px solid white;
-  border-radius: 50%;
-  width: 18px;
-  height: 18px;
-  animation: spin 0.6s linear infinite;
-}
+                            .spinner {
+                                border: 3px solid #ffffff40;
+                                border-top: 3px solid white;
+                                border-radius: 50%;
+                                width: 18px;
+                                height: 18px;
+                                animation: spin 0.6s linear infinite;
+                            }
 
-@keyframes spin {
-  100% { transform: rotate(360deg); }
-}
-</style>
+                            @keyframes spin {
+                                100% {
+                                    transform: rotate(360deg);
+                                }
+                            }
+                        </style>
 
                     </div>
 
@@ -351,231 +351,126 @@
             });
 
             // === 3️⃣ Plan & Duration Logic ===
-    //         const planCards = document.querySelectorAll('.plan-card');
-    //         const amountEl = document.getElementById('amountToPay');
-    //         const submitBtn = document.getElementById('submitBtn');
-    //         const durationContainer = document.querySelector('#durationContainer');
-    //         const walletBalance = {{ auth()->user()->wallet->balance ?? 0 }};
-    //         const userHasPlan = {{ auth()->user()->hasActivePlan() ? 'true' : 'false' }};
-    //         const userCurrentPlan = "{{ auth()->user()->plan_tier ?? 'basic' }}";
+            const planCards = document.querySelectorAll('.plan-card');
+            const amountEl = document.getElementById('amountToPay');
+            const submitBtn = document.getElementById('submitBtn');
+            const durationContainer = document.querySelector('#durationContainer');
+            const walletBalance = {{ auth()->user()->wallet->balance ?? 0 }};
+            const userHasPlan = {{ auth()->user()->hasActivePlan() ? 'true' : 'false' }};
+            const userCurrentPlan = "{{ auth()->user()->plan_tier ?? 'basic' }}";
 
+            const PRICES = {
+                basic: 0,
+                featured: 19999,
+                premium: 39999
+            };
+            const DURATION_RATES = {
+                '6 hours': 1000,
+                '12 hours': 1500,
+                '24 hours': 3000,
+                '48 hours': 6000,
+                '72 hours': 9000,
+                '120 hours': 12000
+            };
 
-    //         const PRICES = {
-    //             basic: 0,
-    //             featured: 19999,
-    //             premium: 39999
-    //         };
-    //         const DURATION_RATES = {
-    //             '6 hours': 1000,
-    //             '12 hours': 1500,
-    //             '24 hours': 3000,
-    //             '48 hours': 6000,
-    //             '72 hours': 9000,
-    //             '120 hours': 12000
-    //         };
+            function getDurationValue() {
+                const input = document.querySelector('input[name="duration"]');
+                return input?.value || '6 hours';
+            }
 
-    //         function getDurationValue() {
-    //             const input = document.querySelector('input[name="duration"]');
-    //             return input?.value || '6 hours';
-    //         }
+            function highlightPlan(card, color) {
+                planCards.forEach(c => c.classList.remove('ring-4', 'ring-green-500', 'ring-yellow-500',
+                    'ring-purple-500'));
+                card.classList.add('ring-4', color);
+            }
 
-    //         function highlightPlan(card, color) {
-    //             planCards.forEach(c => c.classList.remove('ring-4', 'ring-green-500', 'ring-yellow-500',
-    //                 'ring-purple-500'));
-    //             card.classList.add('ring-4', color);
-    //         }
+            function updateAmount() {
+                const selectedPlan = document.querySelector('input[name="plan"]:checked')?.value;
+                const hiddenDuration = document.querySelector('input[name="duration"]');
+                let amount = 0;
 
-    //         function updateAmount() {
-    // const selectedPlan = document.querySelector('input[name="plan"]:checked')?.value;
-    // const hiddenDuration = document.querySelector('input[name="duration"]');
-    // let amount = 0;
+                if (!selectedPlan) return;
 
-    // if (!selectedPlan) return;
+                // 🧭 Determine duration & plan
+                if (selectedPlan === 'basic') {
+                    durationContainer.classList.remove('opacity-50');
+                    const dur = getDurationValue();
+                    amount = DURATION_RATES[dur] || 0;
+                } else {
+                    // For featured or premium
+                    durationContainer.classList.add('opacity-50');
+                    if (hiddenDuration) hiddenDuration.value = '30 days';
+                    amount = PRICES[selectedPlan] || 0;
+                }
 
-    // // 🧭 Determine duration & plan
-    // if (selectedPlan === 'basic') {
-    //     durationContainer.classList.remove('opacity-50');
-    //     const dur = getDurationValue();
-    //     amount = DURATION_RATES[dur] || 0;
-    // } else {
-    //     // For featured or premium
-    //     durationContainer.classList.add('opacity-50');
-    //     if (hiddenDuration) hiddenDuration.value = '30 days';
-    //     amount = PRICES[selectedPlan] || 0;
-    // }
+                /**
+                 * 🔁 Plan logic synced with backend:
+                 * - If user already has an active plan of equal or higher tier → free (₦0)
+                 * - If upgrading (e.g., Featured → Premium) → pay the difference
+                 */
+                if (userHasPlan && selectedPlan !== 'basic') {
+                    const currentTier = userCurrentPlan; // e.g. 'featured', 'premium', 'basic'
+                    const currentPrice = PRICES[currentTier] || 0;
+                    const newPrice = PRICES[selectedPlan] || 0;
 
-    /**
-     * 🔁 Plan logic synced with backend:
-     * - If user already has an active plan of equal or higher tier → free (₦0)
-     * - If upgrading (e.g., Featured → Premium) → pay the difference
-     */
-//     if (userHasPlan && selectedPlan !== 'basic') {
-//         const currentTier = userCurrentPlan; // e.g. 'featured', 'premium', 'basic'
-//         const currentPrice = PRICES[currentTier] || 0;
-//         const newPrice = PRICES[selectedPlan] || 0;
+                    if (newPrice <= currentPrice) {
+                        // same tier or downgrade → free
+                        amount = 0;
+                    } else {
+                        // upgrade → pay only the difference
+                        amount = newPrice - currentPrice;
+                    }
+                }
 
-//         if (newPrice <= currentPrice) {
-//             // same tier or downgrade → free
-//             amount = 0;
-//         } else {
-//             // upgrade → pay only the difference
-//             amount = newPrice - currentPrice;
-//         }
-//     }
+                // 💰 Update display
+                amountEl.textContent = '₦' + amount.toLocaleString();
 
-//     // 💰 Update display
-//     amountEl.textContent = '₦' + amount.toLocaleString();
+                // 🔒 Disable if wallet is insufficient
+                // const insufficient = walletBalance < amount && amount > 0;
+                // submitBtn.disabled = insufficient;
+                // submitBtn.classList.toggle('opacity-50', insufficient);
+            }
 
-//     // 🔒 Disable if wallet is insufficient
-//     const insufficient = walletBalance < amount && amount > 0;
-//     submitBtn.disabled = insufficient;
-//     submitBtn.classList.toggle('opacity-50', insufficient);
-// }
+            // --- Plan Card Clicks ---
+            planCards.forEach(card => {
+                const input = card.querySelector('input[name="plan"]');
+                card.addEventListener('click', () => {
+                    input.checked = true;
+                    if (input.value === 'basic') highlightPlan(card, 'ring-green-500');
+                    if (input.value === 'featured') highlightPlan(card, 'ring-yellow-500');
+                    if (input.value === 'premium') highlightPlan(card, 'ring-purple-500');
+                    updateAmount();
+                });
+            });
 
+            // --- Observe Alpine dropdown (for dynamic duration updates) ---
+            const observer = new MutationObserver(updateAmount);
+            observer.observe(durationContainer, {
+                childList: true,
+                subtree: true
+            });
+            document.addEventListener('change', e => {
+                if (e.target.name === 'duration') updateAmount();
+            });
 
-//             planCards.forEach(card => {
-//                 const input = card.querySelector('input[name="plan"]');
-//                 card.addEventListener('click', () => {
-//                     input.checked = true;
-//                     if (input.value === 'basic') highlightPlan(card, 'ring-green-500');
-//                     if (input.value === 'featured') highlightPlan(card, 'ring-yellow-500');
-//                     if (input.value === 'premium') highlightPlan(card, 'ring-purple-500');
-//                     updateAmount();
-//                 });
-//             });
+            // --- Pre-select plan from query string ---
+            const urlParams = new URLSearchParams(window.location.search);
+            const planFromQuery = urlParams.get('plan'); // e.g., 'premium', 'featured', 'basic'
 
-//             // Observe Alpine dropdown (for dynamic duration updates)
-//             const observer = new MutationObserver(updateAmount);
-//             observer.observe(durationContainer, {
-//                 childList: true,
-//                 subtree: true
-//             });
-//             document.addEventListener('change', e => {
-//                 if (e.target.name === 'duration') updateAmount();
-//             });
+            if (planFromQuery) {
+                const preSelectInput = document.querySelector(`input[name="plan"][value="${planFromQuery}"]`);
+                if (preSelectInput) {
+                    preSelectInput.checked = true;
+                    const card = preSelectInput.closest('.plan-card');
+                    if (card) {
+                        if (planFromQuery === 'basic') highlightPlan(card, 'ring-green-500');
+                        if (planFromQuery === 'featured') highlightPlan(card, 'ring-yellow-500');
+                        if (planFromQuery === 'premium') highlightPlan(card, 'ring-purple-500');
+                    }
+                }
+            }
 
-//             updateAmount();
-
-// === 3️⃣ Plan & Duration Logic ===
-const planCards = document.querySelectorAll('.plan-card');
-const amountEl = document.getElementById('amountToPay');
-const submitBtn = document.getElementById('submitBtn');
-const durationContainer = document.querySelector('#durationContainer');
-const walletBalance = {{ auth()->user()->wallet->balance ?? 0 }};
-const userHasPlan = {{ auth()->user()->hasActivePlan() ? 'true' : 'false' }};
-const userCurrentPlan = "{{ auth()->user()->plan_tier ?? 'basic' }}";
-
-const PRICES = {
-    basic: 0,
-    featured: 19999,
-    premium: 39999
-};
-const DURATION_RATES = {
-    '6 hours': 1000,
-    '12 hours': 1500,
-    '24 hours': 3000,
-    '48 hours': 6000,
-    '72 hours': 9000,
-    '120 hours': 12000
-};
-
-function getDurationValue() {
-    const input = document.querySelector('input[name="duration"]');
-    return input?.value || '6 hours';
-}
-
-function highlightPlan(card, color) {
-    planCards.forEach(c => c.classList.remove('ring-4', 'ring-green-500', 'ring-yellow-500', 'ring-purple-500'));
-    card.classList.add('ring-4', color);
-}
-
-function updateAmount() {
-    const selectedPlan = document.querySelector('input[name="plan"]:checked')?.value;
-    const hiddenDuration = document.querySelector('input[name="duration"]');
-    let amount = 0;
-
-    if (!selectedPlan) return;
-
-    // 🧭 Determine duration & plan
-    if (selectedPlan === 'basic') {
-        durationContainer.classList.remove('opacity-50');
-        const dur = getDurationValue();
-        amount = DURATION_RATES[dur] || 0;
-    } else {
-        // For featured or premium
-        durationContainer.classList.add('opacity-50');
-        if (hiddenDuration) hiddenDuration.value = '30 days';
-        amount = PRICES[selectedPlan] || 0;
-    }
-
-    /**
-     * 🔁 Plan logic synced with backend:
-     * - If user already has an active plan of equal or higher tier → free (₦0)
-     * - If upgrading (e.g., Featured → Premium) → pay the difference
-     */
-    if (userHasPlan && selectedPlan !== 'basic') {
-        const currentTier = userCurrentPlan; // e.g. 'featured', 'premium', 'basic'
-        const currentPrice = PRICES[currentTier] || 0;
-        const newPrice = PRICES[selectedPlan] || 0;
-
-        if (newPrice <= currentPrice) {
-            // same tier or downgrade → free
-            amount = 0;
-        } else {
-            // upgrade → pay only the difference
-            amount = newPrice - currentPrice;
-        }
-    }
-
-    // 💰 Update display
-    amountEl.textContent = '₦' + amount.toLocaleString();
-
-    // 🔒 Disable if wallet is insufficient
-    const insufficient = walletBalance < amount && amount > 0;
-    submitBtn.disabled = insufficient;
-    submitBtn.classList.toggle('opacity-50', insufficient);
-}
-
-// --- Plan Card Clicks ---
-planCards.forEach(card => {
-    const input = card.querySelector('input[name="plan"]');
-    card.addEventListener('click', () => {
-        input.checked = true;
-        if (input.value === 'basic') highlightPlan(card, 'ring-green-500');
-        if (input.value === 'featured') highlightPlan(card, 'ring-yellow-500');
-        if (input.value === 'premium') highlightPlan(card, 'ring-purple-500');
-        updateAmount();
-    });
-});
-
-// --- Observe Alpine dropdown (for dynamic duration updates) ---
-const observer = new MutationObserver(updateAmount);
-observer.observe(durationContainer, {
-    childList: true,
-    subtree: true
-});
-document.addEventListener('change', e => {
-    if (e.target.name === 'duration') updateAmount();
-});
-
-// --- Pre-select plan from query string ---
-const urlParams = new URLSearchParams(window.location.search);
-const planFromQuery = urlParams.get('plan'); // e.g., 'premium', 'featured', 'basic'
-
-if (planFromQuery) {
-    const preSelectInput = document.querySelector(`input[name="plan"][value="${planFromQuery}"]`);
-    if (preSelectInput) {
-        preSelectInput.checked = true;
-        const card = preSelectInput.closest('.plan-card');
-        if (card) {
-            if (planFromQuery === 'basic') highlightPlan(card, 'ring-green-500');
-            if (planFromQuery === 'featured') highlightPlan(card, 'ring-yellow-500');
-            if (planFromQuery === 'premium') highlightPlan(card, 'ring-purple-500');
-        }
-    }
-}
-
-updateAmount(); // initial amount calculation
+            updateAmount(); // initial amount calculation
 
 
             // === 4️⃣ Image Upload + Drag & Drop Preview ===
@@ -616,17 +511,16 @@ updateAmount(); // initial amount calculation
                 });
             }
         });
-        
-document.getElementById("promotionForm").addEventListener("submit", function () {
-    const btn = document.getElementById("submitBtn");
-    
-    document.getElementById("loader").classList.remove("hidden"); // show spinner
-    document.getElementById("btnText").textContent = "Publishing..."; // change only the text
-    
-    btn.disabled = true;
-    btn.classList.add("opacity-50", "cursor-not-allowed");
-});
 
+        document.getElementById("promotionForm").addEventListener("submit", function() {
+            const btn = document.getElementById("submitBtn");
+
+            document.getElementById("loader").classList.remove("hidden"); // show spinner
+            document.getElementById("btnText").textContent = "Publishing..."; // change only the text
+
+            btn.disabled = true;
+            btn.classList.add("opacity-50", "cursor-not-allowed");
+        });
     </script>
 
 </x-app-layout>

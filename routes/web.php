@@ -19,7 +19,7 @@ use App\Http\Controllers\PromotionInteractionController;
 use App\Http\Controllers\FlutterwaveController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
-use App\Http\Controllers\WebhookController; 
+use App\Http\Controllers\WebhookController;
 use App\Http\Controllers\Admin\AdminUserStatusController;
 
 use Spatie\Sitemap\Sitemap;
@@ -45,7 +45,7 @@ Route::get('/sitemap.xml', function () {
 
 Route::get('/offline', function () {
     return view('offline');
-    });
+});
 
 Route::get('/', [HomeController::class, 'welcome'])->name('welcome');
 Route::get('/load-more', [HomeController::class, 'loadMore']);
@@ -83,7 +83,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 });
 
 Route::prefix('admin')->name('admin.')->group(function () {
-    Route::resource('grouppromotions', GroupPromotionController::class)        ->only(['index', 'edit', 'update', 'create', 'store', 'destroy']);;
+    Route::resource('grouppromotions', GroupPromotionController::class)->only(['index', 'edit', 'update', 'create', 'store', 'destroy']);;
 });
 
 
@@ -99,7 +99,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::patch('users/{user}/demote', [AdminUserController::class, 'demote'])->name('users.demote');
 });
 
-    
+Route::post('/promotions/cancel-resume', [PromotionController::class, 'cancelResume'])->name('promotions.cancel-resume');
+
+
+
 Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () {
     Route::patch('/users/{user}/verify',    [AdminUserStatusController::class, 'verify'])->name('users.verify');
     Route::patch('/users/{user}/unverify',  [AdminUserStatusController::class, 'unverify'])->name('users.unverify');
@@ -109,9 +112,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () 
 });
 
 Route::post('/promotions/store', [PromotionController::class, 'store'])->middleware('auth')->name('promotions.store');
+Route::post('/promotions/resume', [PromotionController::class, 'resume'])->middleware('auth')->name('promotions.resume');
 
 Route::middleware(['auth'])->group(function () {
-    
+
     Route::get('/admin', function () {
         if (auth::user()->role !== 'admin') {
             abort(403, 'Unauthorized');
@@ -134,7 +138,7 @@ Route::middleware(['auth'])->group(function () {
         }
         return app(AdminController::class)->tables(request());
     })->name('tables');
-    
+
     Route::get('/charts', function () {
         if (auth::user()->role !== 'admin') {
             abort(403, 'Unauthorized');
@@ -237,7 +241,7 @@ Route::resource('/groupromotion', GroupAdvertController::class)->middleware('aut
 Route::post('/process-payment', [PaymentController::class, 'processPayment'])->name('process.payment')->name('processPayment');
 Route::get('/download-app', function () {
     $user = auth::user();
-    
+
     if ($user && $user->has_paid_for_app) {
         $apkPath = public_path('assets/apps/AutoSave Contact.zip');
         return response()->download($apkPath);
@@ -255,7 +259,7 @@ Route::middleware('auth')->group(function () {
 
 Route::post('/webhooks/transactpay', [WebhookController::class, 'handle'])
     ->name('webhooks.transactpay');
-    
+
 Route::post('/pay', [PaymentController::class, 'redirectToGateway'])->name('pay');
 Route::get('/payment/callback', [PaymentController::class, 'handleGatewayCallback'])->name('payment.callback');
 Route::post('/paystack/webhook', [PaymentController::class, 'webhook']);
@@ -267,7 +271,7 @@ Route::middleware(['auth'])->group(function () {
 });
 
 
-    
+
 //  function index(Request $request)
 // {
 //     if ($request->has('paid')) {
@@ -282,4 +286,3 @@ Route::middleware(['auth'])->group(function () {
 Route::post('/add-contact', [HomeController::class, 'addContact'])->name('add.contact');
 
 Route::post('/join-group', [GroupAdvertController::class, 'joinGroup'])->name('join.group');
-

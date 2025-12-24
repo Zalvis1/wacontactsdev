@@ -18,8 +18,8 @@
 
   gtag('config', 'G-G4L0JMX98K');
 </script>
-    
-    
+
+
 @php
   use Combindma\FacebookPixel\Facades\MetaPixel;
 @endphp
@@ -29,7 +29,7 @@
 @endif
 
 
-    
+
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -70,19 +70,21 @@
     <!-- Global Notifications -->
     <x-toast />
 
-   
+
 
     <!-- Main Content -->
     <main class="min-h-screen">
 
 <div class="min-h-screen bg-white dark:bg-gray-950 transition-colors duration-500">
-    
+
      <!-- Navigation -->
         @include('layouts.header')
 
         {{ $slot }}
-        
+
                 <x-pwa-icons />
+                <x-continue-promotion-prompt />
+
 </div>
     </main>
 
@@ -151,9 +153,9 @@
             return Uint8Array.from([...raw].map(c => c.charCodeAt(0)));
         }
     </script>
-    
+
         <!-- 🌐 Global Report Modal -->
-<div 
+<div
     x-data="{ open: false, promotionId: null, reason: '' }"
     x-on:open-report.window="
         open = true;
@@ -163,17 +165,17 @@
     x-cloak
 >
     <!-- Background -->
-    <div 
+    <div
         x-show="open"
         x-transition.opacity
         @click.self="open = false"
         class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center"
     >
-        <div 
+        <div
             x-transition.scale
             class="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-md p-6 relative"
         >
-            <button 
+            <button
                 @click="open = false"
                 class="absolute top-3 right-3 text-gray-400 hover:text-gray-600 text-xl"
             >&times;</button>
@@ -183,20 +185,20 @@
                 Tell us why you're reporting this post (optional).
             </p>
 
-            <textarea 
+            <textarea
                 x-model="reason"
                 placeholder="Reason (optional)"
                 class="w-full border border-gray-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-red-500 outline-none"
             ></textarea>
 
             <div class="flex justify-end gap-3 mt-4">
-                <button 
+                <button
                     @click="open = false"
                     class="px-3 py-1 text-gray-600 hover:text-gray-800 text-sm"
                 >
                     Cancel
                 </button>
-                <button 
+                <button
                     @click="submitReport(promotionId, reason)"
                     class="bg-red-600 hover:bg-red-700 text-white text-sm font-semibold px-4 py-2 rounded-lg"
                 >
@@ -247,7 +249,7 @@
 
 </div>
 
-    
+
     <script>
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('[data-promotion-id]').forEach(el => {

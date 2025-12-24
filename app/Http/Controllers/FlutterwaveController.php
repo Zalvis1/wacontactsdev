@@ -112,6 +112,10 @@ class FlutterwaveController extends Controller
             $wallet->increment('balance', $deposit->amount);
         });
 
+        if (session()->has('pending_promotion')) {
+    session(['payment_state' => 'paid']);
+}
+
         return redirect()->route('home')->with('success', 'Payment successful! Wallet credited.');
     }
 

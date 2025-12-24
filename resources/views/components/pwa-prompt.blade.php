@@ -1,10 +1,11 @@
 <div
     x-data="pwaBanner()"
+    x-init="init()"
     x-show="showBanner"
+    x-cloak
     x-transition.opacity.duration.300ms
     class="fixed bottom-6 right-6 bg-white dark:bg-gray-900 shadow-2xl rounded-2xl p-5 max-w-sm border border-gray-200 dark:border-gray-700 z-[999999]"
 >
-
     <div class="flex items-start space-x-3">
         <img src="{{ $icon }}" class="w-10 h-10 rounded-xl" alt="Logo">
 
@@ -55,14 +56,18 @@ function pwaBanner() {
         deferredPrompt: null,
 
         init() {
-            // Show banner after 3 seconds unless dismissed before
+            // Prevent flash if banner was dismissed before
+            if (localStorage.getItem('pwa_banner_dismissed')) {
+                this.showBanner = false;
+                return;
+            }
+
+            // Show banner after 3 seconds
             setTimeout(() => {
-                if (!localStorage.getItem('pwa_banner_dismissed')) {
-                    this.showBanner = true;
-                }
+                this.showBanner = true;
             }, 3000);
 
-            // Listen for install event
+            // Listen for PWA install prompt
             window.addEventListener('beforeinstallprompt', (e) => {
                 e.preventDefault();
                 this.deferredPrompt = e;
@@ -82,6 +87,7 @@ function pwaBanner() {
 
             this.canInstall = false;
             this.deferredPrompt = null;
+            this.dismiss(); // Optionally hide banner after install
         },
 
         async subscribeToPush() {
@@ -130,3 +136,8 @@ function pwaBanner() {
     }
 }
 </script>
+
+<style>
+/* Prevent flash before Alpine initializes */
+[x-cloak] { display: none !important; }
+</style>

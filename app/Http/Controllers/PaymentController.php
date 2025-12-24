@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;          // ← added
 use App\Models\deposit;
 use App\Models\wallet;                     // ← capital “W”
-use App\Models\User;   
+use App\Models\User;
 use Paystack;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -106,8 +106,12 @@ class PaymentController extends Controller
                 $deposit->user->wallet?->increment('balance', $deposit->amount);
             });
 
+            if (session()->has('pending_promotion')) {
+    session(['payment_state' => 'paid']);
+}
+
             return response()->json(['status' => 'success']);
-            
+
         }
 
         // 6. Anything else is treated as a failure
@@ -168,7 +172,7 @@ class PaymentController extends Controller
         if ($paymentDetails['data']['status'] === 'success') {
             $amount = $paymentDetails['data']['amount'] / 100; // Convert from kobo to Naira
             $email = $paymentDetails['data']['customer']['email'];
-            
+
             // Find user
             $user = User::where('email', $email)->first();
 
