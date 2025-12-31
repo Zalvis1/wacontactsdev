@@ -43,7 +43,7 @@ class Promotion extends Model
             }
         });
     }
-    
+
     // Promotion.php
 public function scopeExcludeUser($query, $userId)
 {
@@ -93,8 +93,8 @@ public function user()
     {
         return $this->belongsTo(User::class);
     }
-    
-    
+
+
 public function views()
 {
     return $this->hasMany(\App\Models\PromotionView::class);
@@ -115,6 +115,15 @@ public function isLikedBy($user)
 {
     return $this->likes()->where('user_id', $user->id)->exists();
 }
+
+public function savedByUsers()
+{
+    return $this->belongsToMany(
+        User::class,
+        'saved_promotions'
+    )->withTimestamps();
+}
+
 
 
 }

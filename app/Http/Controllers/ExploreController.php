@@ -15,62 +15,6 @@ class ExploreController extends Controller
      * Display the explore page with all data.
      */
 
-// public function index(Request $request)
-// {
-// $userId = Auth::check() ? Auth::id() : 'guest';
-//     $categories = Category::withCount('promotions')->get();
-
-//     // Get unique states directly from promotions
-//     $locations = Promotion::select('state')
-//         ->distinct()
-//         ->whereNotNull('state')
-//         ->orderBy('state', 'asc')
-//         ->get();
-
-//     // Base query for promotions
-// $query = Promotion::where('user_id', '!=', $userId)
-//     ->with('category')
-//     ->latest();
-    
-//     // 🔍 Search functionality
-//     if ($search = $request->input('search')) {
-//         $query->where(function ($q) use ($search) {
-//             $q->where('name', 'like', "%{$search}%")
-//               ->orWhere('description', 'like', "%{$search}%")
-//               ->orWhereHas('category', function ($cat) use ($search) {
-//                   $cat->where('name', 'like', "%{$search}%");
-//               });
-//         });
-//     }
-
-//     // Apply location filter
-//     if ($request->filled('location')) {
-//         $query->where('state', $request->location);
-//     }
-
-//     // Apply sorting filter
-//     switch ($request->get('sort')) {
-//         case 'featured':
-//             $query->where('featured', true);
-//             break;
-//         case 'verified':
-//             $query->where('verified', true);
-//             break;
-//         case 'recent':
-//         default:
-//             $query->latest();
-//             break;
-//     }
-//     $promotions = Promotion::with('category')->latest()->get();
-
-//     $wallet = Auth::check() ? Auth::user()->wallet : null;
-
-
-//     // Fetch promotions with pagination
-//     $promotions = $query->paginate(12)->appends($request->query());
-
-//     return view('explore', compact('categories', 'promotions', 'locations', 'wallet'));
-// }
 
 public function index(Request $request)
 {
@@ -85,6 +29,15 @@ public function index(Request $request)
         ->orderBy('state')
         ->get();
 
+    $savedIds = [];
+
+if (auth()->check()) {
+    $savedIds = auth()
+        ->user()
+        ->savedPromotions()
+        ->pluck('promotions.id')
+        ->toArray();
+}
     /*
     |--------------------------------------------------------------------------
     | BASE QUERY FOR PROMOTIONS
@@ -98,7 +51,7 @@ public function index(Request $request)
         $promotionQuery->where(function ($q) use ($search) {
             $q->where('name', 'like', "%{$search}%")
               ->orWhere('description', 'like', "%{$search}%")
-              ->orWhereHas('category', fn($cat) => 
+              ->orWhereHas('category', fn($cat) =>
               $cat->where('name', 'like', "%{$search}%")
               );
         });
@@ -163,7 +116,8 @@ public function index(Request $request)
         'promotions',
         'groupPromotions',
         'locations',
-        'wallet'
+        'wallet',
+        'savedIds'
     ));
 }
 
@@ -179,7 +133,7 @@ public function index(Request $request)
             ->where('id', '!=', $promotion->id)
             ->take(4)
             ->get();
-        
+
 $slug = $promotion->slug;
 
 

@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\GroupPromotionController;
 use App\Http\Controllers\PromotionController;
 use App\Http\Controllers\PaystackController;
 use App\Http\Controllers\PromotionInteractionController;
+use App\Http\Controllers\SavedPromotionController;
 use App\Http\Controllers\FlutterwaveController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
@@ -46,11 +47,19 @@ Route::get('/sitemap.xml', function () {
 Route::get('/offline', function () {
     return view('offline');
 });
+Route::get('/business-directory', function () {
+    return view('directory');
+});
 
 Route::get('/', [HomeController::class, 'welcome'])->name('welcome');
 Route::get('/load-more', [HomeController::class, 'loadMore']);
 Route::post('/load-more-home', [HomeController::class, 'loadMoreHome'])->name('loadMoreHome');
 Route::get('/home/load-more', [HomeController::class, 'loadMore'])->name('home.loadmore');
+
+Route::post('/promotion/save', [SavedPromotionController::class, 'toggle'])
+    ->middleware('auth')
+    ->name('promotion.save');
+
 
 // Redirect user to Google
 Route::get('auth/google', [LoginController::class, 'redirectToGoogle'])->name('google.redirect');

@@ -222,5 +222,14 @@ public function calculatePromotionCharge(string $selectedPlan, ?string $duration
         return $this->hasMany(Promotion::class);
     }
 
+    public function savedPromotions()
+{
+    return $this->belongsToMany(
+        Promotion::class,
+        'saved_promotions'
+    )->withTimestamps();
+}
+
+
 
 }

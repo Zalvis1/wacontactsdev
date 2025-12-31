@@ -33,21 +33,21 @@ class HomeController extends Controller
      */
 
     public function welcome()
-{
-    $promotions = Promotion::latest()->limit(5)->get();
-    $grouppromotions = Grouppromotion::latest()->limit(5)->get();
-    $stats = [
-        'users'       => User::count(),
-        'promotions'  => Promotion::count(),
-    ];
-    // 👇 Preview blocks for the landing page (small, teaser-sized sets)
-    $preview = [
-        'promotions'  => Promotion::latest()
-                                  ->take(3)
-                                  ->get(),
-    ];
-    return view('welcome', compact('promotions', 'stats', 'preview'));
-}
+    {
+        $promotions = Promotion::latest()->limit(5)->get();
+        $grouppromotions = Grouppromotion::latest()->limit(5)->get();
+        $stats = [
+            'users'       => User::count(),
+            'promotions'  => Promotion::count(),
+        ];
+        // 👇 Preview blocks for the landing page (small, teaser-sized sets)
+        $preview = [
+            'promotions'  => Promotion::latest()
+                ->take(3)
+                ->get(),
+        ];
+        return view('welcome', compact('promotions', 'stats', 'preview'));
+    }
 
 
     public function loadMore(Request $request)
@@ -71,560 +71,349 @@ class HomeController extends Controller
         ]);
     }
 
-// public function home(Request $request)
-// {
-//     $userId = Auth::id();
-// $search = $request->get('search');
-// $filter = $request->get('filter');
 
-// // Base queries (exclude user’s own)
-// $promotionsQuery = Promotion::query()->where('user_id', '!=', $userId);
-// $groupPromotionsQuery = Grouppromotion::query()->where('user_id', '!=', $userId);
+    public function home(Request $request)
+    {
+        $user = auth()->user();
+        $userId = Auth::id();
+        $search = $request->get('search');
+        $filter = $request->get('filter');
 
-// // 🔍 Optional Search
-// if ($search) {
-//     $promotionsQuery->where('name', 'like', "%{$search}%")
-//                     ->orWhere('description', 'like', "%{$search}%");
-//     $groupPromotionsQuery->where('name', 'like', "%{$search}%")
-//                          ->orWhere('description', 'like', "%{$search}%");
-// }
+        // Base queries (exclude user’s own)
+        $promotionsQuery = Promotion::query()->where('user_id', '!=', $userId);
+        $groupPromotionsQuery = Grouppromotion::query()->where('user_id', '!=', $userId);
 
-// // 🏆 Featured + Premium + Manually Featured (Top Picks)
-// $featuredPromotions = $promotionsQuery->clone()
-//     ->where(function ($q) {
-//         $q->where('featured', true)
-//           ->orWhereIn('plan', ['featured', 'premium']);
-//     })
-//     ->latest()
-//     ->take(8)
-//     ->get();
+        // 🔍 Optional Search
+        if ($search) {
+            $promotionsQuery->where('name', 'like', "%{$search}%")
+                ->orWhere('description', 'like', "%{$search}%");
+            $groupPromotionsQuery->where('name', 'like', "%{$search}%")
+                ->orWhere('description', 'like', "%{$search}%");
+        }
 
-// // 💬 Featured Groups
-// $featuredGroups = $groupPromotionsQuery->clone()
-//     ->where(function ($q) {
-//         $q->where('featured', true)
-//           ->orWhereIn('plan', ['featured', 'premium']);
-//     })
-//     ->latest()
-//     ->take(5)
-//     ->get();
+        // ===============================
+        // 🏷️ Apply Filters
+        // ===============================
+        if ($filter === 'featured') {
+            // Only show featured/premium promos + groups
+            $featuredPromotions = $promotionsQuery->clone()
+                ->where(function ($q) {
+                    $q->where('featured', true)
+                        ->orWhereIn('plan', ['featured', 'premium']);
+                })
+                ->latest()
+                ->paginate(12);
 
-// // Combine both (optional, if you want a single carousel)
-// $topPicks = $featuredPromotions->concat($featuredGroups)->sortByDesc('created_at')->take(8);
+            $featuredGroups = $groupPromotionsQuery->clone()
+                ->where(function ($q) {
+                    $q->where('featured', true)
+                        ->orWhereIn('plan', ['featured', 'premium']);
+                })
+                ->latest()
+                ->paginate(12);
 
-// $user = auth()->user();
+            // Hide others
+            $promotions = collect();
+            $groups = collect();
+            $usedPromotions = collect();
+            $usedGroups = collect();
+        } elseif ($filter === 'verified') {
+            // Only show verified promos + groups
+            $featuredPromotions = $promotionsQuery->clone()->where('verified', true)->latest()->paginate(12);
+            $featuredGroups = $groupPromotionsQuery->clone()->where('verified', true)->latest()->paginate(12);
 
-// // ===============================
-// // 🔹 Unused (Not in pivot table)
-// // ===============================
-// $promotions = $promotionsQuery
-//     ->where('featured', false)
-//     ->whereNotIn('plan', ['featured', 'premium'])
-//     ->when($user, function ($query) use ($user) {
-//         $query->whereDoesntHave('usages', function ($q) use ($user) {
-//             $q->where('user_id', $user->id);
-//         });
-//     })
-//     ->inRandomOrder()
-//     ->paginate(6);
+            $promotions = collect();
+            $groups = collect();
+            $usedPromotions = collect();
+            $usedGroups = collect();
+        } elseif ($filter === 'groups') {
+            // Only show group promotions (hide normal promotions)
+            $featuredPromotions = collect();
+            $promotions = collect();
+            $usedPromotions = collect();
 
-// // ===============================
-// // 🔸 Used (In pivot table)
-// // ===============================
+            $featuredGroups = $groupPromotionsQuery->clone()
+                ->where(function ($q) {
+                    $q->where('featured', true)
+                        ->orWhereIn('plan', ['featured', 'premium']);
+                })
+                ->latest()
+                ->limit(5)
+                ->get();
 
-// $usedPromotions = Promotion::query()
-//     ->where('user_id', '!=', $userId)
-//     ->where('featured', false)
-//     ->whereNotIn('plan', ['featured', 'premium'])
-//     ->whereHas('usages', function ($q) use ($user) {
-//         $q->where('user_id', $user->id);
-//     })
-//     ->inRandomOrder()
-//     ->limit(6) // use limit instead of paginate with random
-//     ->get();
+            $groups = $groupPromotionsQuery
+                ->where('featured', false)
+                ->whereNotIn('plan', ['featured', 'premium'])
+                ->when($user, function ($query) use ($user) {
+                    $query->whereDoesntHave('usages', function ($q) use ($user) {
+                        $q->where('user_id', $user->id);
+                    });
+                })
+                ->inRandomOrder()
+                ->paginate(6);
 
-
-
-// $groups = $groupPromotionsQuery
-//     ->where('featured', false)
-//     ->whereNotIn('plan', ['featured', 'premium'])
-//     ->when($user, function ($query) use ($user) {
-//         $query->whereDoesntHave('usages', function ($q) use ($user) {
-//             $q->where('user_id', $user->id);
-//         });
-//     })
-//     ->inRandomOrder()
-//     ->paginate(6);
-
-// $usedGroups = Grouppromotion::query()
-//     ->where('user_id', '!=', $userId)
-//     ->where('featured', false)
-//     ->whereNotIn('plan', ['featured', 'premium'])
-//     ->whereHas('usages', function ($q) use ($user) {
-//         $q->where('user_id', $user->id);
-//     })
-//     ->inRandomOrder()
-//     ->limit(6) // use limit instead of paginate with random
-//     ->get();
-
-    
-//     $wallet = Wallet::where('user_id', $userId)->first();
-//     $categories = Category::orderBy('name')->get();
-    
-//     return view('pages.home', [
-//     'featuredPromotions' => $featuredPromotions,
-//     'featuredGroups' => $featuredGroups,
-//     'promotions' => $promotions,
-//     'groups' => $groups,
-//     'wallet' => $wallet,
-//     'categories' => $categories,
-//     'usedPromotions' => $usedPromotions,
-//     'usedGroups' => $usedGroups,
-// ]);
-
-public function home(Request $request)
-{
-    $user = auth()->user();
-    $userId = Auth::id();
-    $search = $request->get('search');
-    $filter = $request->get('filter');
-
-    // Base queries (exclude user’s own)
-    $promotionsQuery = Promotion::query()->where('user_id', '!=', $userId);
-    $groupPromotionsQuery = Grouppromotion::query()->where('user_id', '!=', $userId);
-
-    // 🔍 Optional Search
-    if ($search) {
-    $promotionsQuery->where('name', 'like', "%{$search}%")
-                    ->orWhere('description', 'like', "%{$search}%");
-    $groupPromotionsQuery->where('name', 'like', "%{$search}%")
-                         ->orWhere('description', 'like', "%{$search}%");
-}
-
-    // ===============================
-    // 🏷️ Apply Filters
-    // ===============================
-    if ($filter === 'featured') {
-        // Only show featured/premium promos + groups
-        $featuredPromotions = $promotionsQuery->clone()
-            ->where(function ($q) {
-                $q->where('featured', true)
-                  ->orWhereIn('plan', ['featured', 'premium']);
-            })
-            ->latest()
-            ->paginate(12);
-
-        $featuredGroups = $groupPromotionsQuery->clone()
-            ->where(function ($q) {
-                $q->where('featured', true)
-                  ->orWhereIn('plan', ['featured', 'premium']);
-            })
-            ->latest()
-            ->paginate(12);
-
-        // Hide others
-        $promotions = collect();
-        $groups = collect();
-        $usedPromotions = collect();
-        $usedGroups = collect();
-
-    } elseif ($filter === 'verified') {
-        // Only show verified promos + groups
-        $featuredPromotions = $promotionsQuery->clone()->where('verified', true)->latest()->paginate(12);
-        $featuredGroups = $groupPromotionsQuery->clone()->where('verified', true)->latest()->paginate(12);
-
-        $promotions = collect();
-        $groups = collect();
-        $usedPromotions = collect();
-        $usedGroups = collect();
-
-    } elseif ($filter === 'groups') {
-        // Only show group promotions (hide normal promotions)
-        $featuredPromotions = collect();
-        $promotions = collect();
-        $usedPromotions = collect();
-
-        $featuredGroups = $groupPromotionsQuery->clone()
-            ->where(function ($q) {
-                $q->where('featured', true)
-                  ->orWhereIn('plan', ['featured', 'premium']);
-            })
-            ->latest()
-            ->limit(5)
-            ->get();
-
-        $groups = $groupPromotionsQuery
-            ->where('featured', false)
-            ->whereNotIn('plan', ['featured', 'premium'])
-            ->when($user, function ($query) use ($user) {
-                $query->whereDoesntHave('usages', function ($q) use ($user) {
+            $usedGroups = Grouppromotion::query()
+                ->where('user_id', '!=', $userId)
+                ->where('featured', false)
+                ->whereNotIn('plan', ['featured', 'premium'])
+                ->whereHas('usages', function ($q) use ($user) {
                     $q->where('user_id', $user->id);
-                });
-            })
-            ->inRandomOrder()
-            ->paginate(6);
+                })
+                ->inRandomOrder()
+                ->limit(6)
+                ->get();
+        } else {
+            // Default home logic (featured + all + used)
+            // $featuredPromotions = $promotionsQuery->clone()
+            //     ->where(function ($q) {
+            //         $q->where('featured', true)
+            //           ->orWhereIn('plan', ['featured', 'premium']);
+            //     })
+            //     ->latest()
+            //     ->take(8)
+            //     ->get();
 
-        $usedGroups = Grouppromotion::query()
-            ->where('user_id', '!=', $userId)
-            ->where('featured', false)
-            ->whereNotIn('plan', ['featured', 'premium'])
-            ->whereHas('usages', function ($q) use ($user) {
-                $q->where('user_id', $user->id);
-            })
-            ->inRandomOrder()
-            ->limit(6)
-            ->get();
-
-    } else {
-        // Default home logic (featured + all + used)
-        // $featuredPromotions = $promotionsQuery->clone()
-        //     ->where(function ($q) {
-        //         $q->where('featured', true)
-        //           ->orWhereIn('plan', ['featured', 'premium']);
-        //     })
-        //     ->latest()
-        //     ->take(8)
-        //     ->get();
-        
-        // First attempt: featured or premium
-$featuredPromotions = $promotionsQuery->clone()
-    ->where(function ($q) {
-        $q->where('featured', true)
-          ->orWhereIn('plan', ['basic', 'featured', 'premium']);
-    })
-    ->where('expires_at', '>', now()) // still valid
-    ->where('user_id', '!=', $user->id) // not user’s current plan
-    ->latest()
-    ->take(8)
-    ->get();
+            // First attempt: featured or premium
+            $featuredPromotions = $promotionsQuery->clone()
+                ->where(function ($q) {
+                    $q->where('featured', true)
+                        ->orWhereIn('plan', ['basic', 'featured', 'premium']);
+                })
+                ->where('expires_at', '>', now()) // still valid
+                ->where('user_id', '!=', $user->id) // not user’s current plan
+                ->latest()
+                ->take(8)
+                ->get();
 
 
-// If none found, fallback to basic or any other available plan
-// if ($featuredPromotions->isEmpty()) {
-    
-//     $featuredPromotions = $promotionsQuery->clone()
-//         ->where('expires_at', '>', now()) // still valid
-//         ->where('user_id', '!=', $user->id) // not user’s current plan
-//         ->latest()
-//         ->take(8)
-//         ->get();
-// }
 
+            $featuredGroups = $groupPromotionsQuery->clone()
+                ->where(function ($q) {
+                    $q->where('featured', true)
+                        ->orWhereIn('plan', ['basic', 'featured', 'premium']);
+                })
+                ->latest()
+                ->take(5)
+                ->get();
 
-        $featuredGroups = $groupPromotionsQuery->clone()
-            ->where(function ($q) {
-                $q->where('featured', true)
-                  ->orWhereIn('plan', ['basic', 'featured', 'premium']);
-            })
-            ->latest()
-            ->take(5)
-            ->get();
+            $promotions = $promotionsQuery
+                ->where('featured', false)
+                ->whereNotIn('plan', ['featured', 'premium'])
+                ->when($user, function ($query) use ($user) {
+                    $query->whereDoesntHave('usages', function ($q) use ($user) {
+                        $q->where('user_id', $user->id);
+                    });
+                })
+                ->inRandomOrder()
+                ->paginate(6);
 
-        $promotions = $promotionsQuery
-            ->where('featured', false)
-            ->whereNotIn('plan', ['featured', 'premium'])
-            ->when($user, function ($query) use ($user) {
-                $query->whereDoesntHave('usages', function ($q) use ($user) {
+            $usedPromotions = Promotion::query()
+                ->where('user_id', '!=', $userId)
+                ->whereHas('usages', function ($q) use ($user) {
                     $q->where('user_id', $user->id);
-                });
-            })
-            ->inRandomOrder()
-            ->paginate(6);
+                })
+                ->inRandomOrder()
+                ->limit(6)
+                ->get();
 
-        $usedPromotions = Promotion::query()
-            ->where('user_id', '!=', $userId)
-            ->whereHas('usages', function ($q) use ($user) {
-                $q->where('user_id', $user->id);
-            })
-            ->inRandomOrder()
-            ->limit(6)
-            ->get();
+            $groups = $groupPromotionsQuery
+                ->where('featured', false)
+                ->whereNotIn('plan', ['featured', 'premium'])
+                ->when($user, function ($query) use ($user) {
+                    $query->whereDoesntHave('usages', function ($q) use ($user) {
+                        $q->where('user_id', $user->id);
+                    });
+                })
+                ->inRandomOrder()
+                ->paginate(6);
 
-        $groups = $groupPromotionsQuery
-            ->where('featured', false)
-            ->whereNotIn('plan', ['featured', 'premium'])
-            ->when($user, function ($query) use ($user) {
-                $query->whereDoesntHave('usages', function ($q) use ($user) {
+            $usedGroups = Grouppromotion::query()
+                ->where('user_id', '!=', $userId)
+                ->whereHas('usages', function ($q) use ($user) {
                     $q->where('user_id', $user->id);
-                });
-            })
-            ->inRandomOrder()
-            ->paginate(6);
+                })
+                ->inRandomOrder()
+                ->limit(6)
+                ->get();
+        }
 
-        $usedGroups = Grouppromotion::query()
-            ->where('user_id', '!=', $userId)
-            ->whereHas('usages', function ($q) use ($user) {
-                $q->where('user_id', $user->id);
-            })
-            ->inRandomOrder()
-            ->limit(6)
-            ->get();
+        // Wallet + categories (no change)
+        $wallet = Wallet::where('user_id', $userId)->first();
+        $categories = Category::orderBy('name')->get();
+
+        return view('pages.home', compact(
+            'featuredPromotions',
+            'featuredGroups',
+            'promotions',
+            'groups',
+            'usedPromotions',
+            'usedGroups',
+            'wallet',
+            'categories'
+        ));
     }
 
-    // Wallet + categories (no change)
-    $wallet = Wallet::where('user_id', $userId)->first();
-    $categories = Category::orderBy('name')->get();
+    public function storePushSubscription(Request $request)
+    {
+        $data = $request->all();
 
-    return view('pages.home', compact(
-        'featuredPromotions', 'featuredGroups',
-        'promotions', 'groups',
-        'usedPromotions', 'usedGroups',
-        'wallet', 'categories'
-    ));
-}
+        $user = auth()->user();
 
-
-
-//     public function storePushSubscription(Request $request)
-// {
-//     $request->validate([
-//         'endpoint' => 'required|url',
-//         'keys.p256dh' => 'required|string',
-//         'keys.auth' => 'required|string',
-//         'contentEncoding' => 'nullable|string',
-//     ]);
-
-//     $userId = Auth::id();
-//     if (!$userId) return response()->json(['error' => 'Unauthorized'], 401);
-
-//     PushSubscription::updateOrCreate(
-//         ['endpoint' => $request->endpoint, 'user_id' => $userId],
-//         [
-//             'public_key' => $request->input('keys.p256dh'),
-//             'auth_token' => $request->input('keys.auth'),
-//             'content_encoding' => $request->input('contentEncoding'),
-//         ]
-//     );
-
-//     return response()->json(['success' => true]);
-// }
-
-public function storePushSubscription(Request $request)
-{
-    $data = $request->all();
-
-    $user = auth()->user();
-
-    PushSubscription::updateOrCreate(
-        [
-            'endpoint' => $data['endpoint'],
-        ],
-        [
-            'user_id' => $user?->id,
-            'public_key' => $data['keys']['p256dh'] ?? null,
-            'auth_token' => $data['keys']['auth'] ?? null,
-            'content_encoding' => 'aes128gcm',
-        ]
-    );
-
-    return response()->json(['success' => true]);
-}
-
-   public function sendPushNotification(Request $request)
-{
-    $request->validate([
-        'title' => 'required|string|max:120',
-        'body' => 'required|string|max:255',
-        'icon' => 'nullable|url',
-        'url' => 'nullable|url',
-    ]);
-
-    $subscriptions = PushSubscription::all();
-    if ($subscriptions->isEmpty())
-        return response()->json(['success' => false, 'message' => 'No active subscriptions.']);
-
-    $webPush = new WebPush([
-        'VAPID' => [
-            'subject' => config('webpush.vapid.subject'),
-            'publicKey' => config('webpush.vapid.public_key'),
-            'privateKey' => config('webpush.vapid.private_key'),
-        ],
-    ]);
-
-    foreach ($subscriptions as $sub) {
-        $subscription = Subscription::create([
-            'endpoint' => $sub->endpoint,
-            'publicKey' => $sub->public_key,
-            'authToken' => $sub->auth_token,
-            'contentEncoding' => $sub->content_encoding,
-        ]);
-
-        $payload = json_encode([
-            'notification' => [
-                'title' => $request->title,
-                'body'  => $request->body,
-                'icon'  => $request->input('icon', asset('assets/images/logo_mow.png')),
-                'data'  => [
-                    'url' => $request->input('url', config('app.url'))
-                ]
+        PushSubscription::updateOrCreate(
+            [
+                'endpoint' => $data['endpoint'],
+            ],
+            [
+                'user_id' => $user?->id,
+                'public_key' => $data['keys']['p256dh'] ?? null,
+                'auth_token' => $data['keys']['auth'] ?? null,
+                'content_encoding' => 'aes128gcm',
             ]
-        ]);
+        );
 
-        $webPush->queueNotification($subscription, $payload);
+        return response()->json(['success' => true]);
     }
 
-    $webPush->flush();
+    public function sendPushNotification(Request $request)
+    {
+        $request->validate([
+            'title' => 'required|string|max:120',
+            'body' => 'required|string|max:255',
+            'icon' => 'nullable|url',
+            'url' => 'nullable|url',
+        ]);
 
-    return response()->json(['success' => true]);
-}
+        $subscriptions = PushSubscription::all();
+        if ($subscriptions->isEmpty())
+            return response()->json(['success' => false, 'message' => 'No active subscriptions.']);
 
-// public function sendPushNotification(Request $request)
-// {
-//     $request->validate([
-//         'title' => 'required|string|max:120',
-//         'body' => 'required|string|max:255',
-//         'icon' => 'nullable|url',
-//         'url' => 'nullable|url',
-//     ]);
+        $webPush = new WebPush([
+            'VAPID' => [
+                'subject' => config('webpush.vapid.subject'),
+                'publicKey' => config('webpush.vapid.public_key'),
+                'privateKey' => config('webpush.vapid.private_key'),
+            ],
+        ]);
 
-//     $subscriptions = PushSubscription::whereHas('user', fn($q) =>
-//         $q->whereNotNull('email_verified_at')
-//     )->get();
+        foreach ($subscriptions as $sub) {
+            $subscription = Subscription::create([
+                'endpoint' => $sub->endpoint,
+                'publicKey' => $sub->public_key,
+                'authToken' => $sub->auth_token,
+                'contentEncoding' => $sub->content_encoding,
+            ]);
 
-//     if ($subscriptions->isEmpty()) {
-//         return response()->json(['success' => false, 'message' => 'No active subscriptions.']);
-//     }
+            $payload = json_encode([
+                'notification' => [
+                    'title' => $request->title,
+                    'body'  => $request->body,
+                    'icon'  => $request->input('icon', asset('assets/images/logo_mow.png')),
+                    'data'  => [
+                        'url' => $request->input('url', config('app.url'))
+                    ]
+                ]
+            ]);
 
-//     $auth = [
-//         'VAPID' => [
-//             'subject' => 'mailto:support@wacontacts.com',
-//             'publicKey' => env('VAPID_PUBLIC_KEY'),
-//             'privateKey' => env('VAPID_PRIVATE_KEY'),
-//         ],
-//     ];
+            $webPush->queueNotification($subscription, $payload);
+        }
 
-//     $webPush = new WebPush($auth);
+        $webPush->flush();
 
-//     foreach ($subscriptions as $sub) {
-//         $subscription = Subscription::create([
-//             'endpoint' => $sub->endpoint,
-//             'publicKey' => $sub->public_key,
-//             'authToken' => $sub->auth_token,
-//             'contentEncoding' => $sub->content_encoding,
-//         ]);
-
-//         $payload = json_encode([
-//             'title' => $request->title,
-//             'body' => $request->body,
-//             'icon' => $request->input('icon', asset('assets/images/logo_mow.png')),
-//             'url' => $request->input('url', config('app.url')),
-//         ]);
-
-//         $webPush->queueNotification($subscription, $payload);
-//     }
-
-//     $report = collect();
-//     foreach ($webPush->flush() as $reportItem) {
-//         $endpoint = $reportItem->getRequest()->getUri()->__toString();
-//         $status = $reportItem->isSuccess();
-//         $reason = $reportItem->getReason();
-
-//         $report->push([
-//             'endpoint' => Str::limit($endpoint, 60, '...'),
-//             'status' => $status ? 'success' : 'failed',
-//             'reason' => $reason,
-//         ]);
-
-//         if (!$status && $reportItem->getResponse()?->getStatusCode() === 410) {
-//             PushSubscription::where('endpoint', $endpoint)->delete();
-//         }
-//     }
-
-//     return response()->json(['success' => true, 'report' => $report]);
-// }
+        return response()->json(['success' => true]);
+    }
 
 
     public function point(Request $request)
-{
-    $userId = Auth::id();
+    {
+        $userId = Auth::id();
 
-    // Get filters from request
-    $search = $request->input('search');
-    $status = $request->input('status');
-    $type = $request->input('type');
-    $perPage = 15;
+        // Get filters from request
+        $search = $request->input('search');
+        $status = $request->input('status');
+        $type = $request->input('type');
+        $perPage = 15;
 
-    // 🎯 1️⃣ Transaction Table Query
-    $transactionsQuery = Transaction::where('user_id', $userId)
-        ->when($search, function ($query, $search) {
-            $query->where(function ($q) use ($search) {
-                $q->where('id', 'LIKE', "%$search%")
-                    ->orWhere('created_at', 'LIKE', "%$search%")
-                    ->orWhere('amount', 'LIKE', "%$search%")
-                    ->orWhere('transaction_type', 'LIKE', "%$search%")
-                    ->orWhere('status', 'LIKE', "%$search%");
-            });
-        })
-        ->when($status, fn($q) => $q->where('status', $status))
-        ->when($type, fn($q) => $q->where('transaction_type', $type))
-        ->get();
+        // 🎯 1️⃣ Transaction Table Query
+        $transactionsQuery = Transaction::where('user_id', $userId)
+            ->when($search, function ($query, $search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('id', 'LIKE', "%$search%")
+                        ->orWhere('created_at', 'LIKE', "%$search%")
+                        ->orWhere('amount', 'LIKE', "%$search%")
+                        ->orWhere('transaction_type', 'LIKE', "%$search%")
+                        ->orWhere('status', 'LIKE', "%$search%");
+                });
+            })
+            ->when($status, fn($q) => $q->where('status', $status))
+            ->when($type, fn($q) => $q->where('transaction_type', $type))
+            ->get();
 
-    // 🎯 2️⃣ Wallet Transactions Query
-    $walletTransactionsQuery = DB::table('wallet_transactions')
-        ->where('user_id', $userId)
-        ->when($search, function ($query, $search) {
-            $query->where(function ($q) use ($search) {
-                $q->where('id', 'LIKE', "%$search%")
-                    ->orWhere('created_at', 'LIKE', "%$search%")
-                    ->orWhere('amount', 'LIKE', "%$search%")
-                    ->orWhere('type', 'LIKE', "%$search%")
-                    ->orWhere('reason', 'LIKE', "%$search%");
-            });
-        })
-        ->when($type, fn($q) => $q->where('type', $type))
-        ->get();
+        // 🎯 2️⃣ Wallet Transactions Query
+        $walletTransactionsQuery = DB::table('wallet_transactions')
+            ->where('user_id', $userId)
+            ->when($search, function ($query, $search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('id', 'LIKE', "%$search%")
+                        ->orWhere('created_at', 'LIKE', "%$search%")
+                        ->orWhere('amount', 'LIKE', "%$search%")
+                        ->orWhere('type', 'LIKE', "%$search%")
+                        ->orWhere('reason', 'LIKE', "%$search%");
+                });
+            })
+            ->when($type, fn($q) => $q->where('type', $type))
+            ->get();
 
-    // 🎯 3️⃣ Normalize & Merge
-    $normalizedTransactions = $transactionsQuery->map(function ($item) {
-        return (object) [
-            'id' => $item->id,
-            'created_at' => $item->created_at,
-            'amount' => $item->amount,
-            'transaction_type' => $item->transaction_type,
-            'status' => $item->status ?? null,
-            'reason' => null,
-            'source' => 'transaction',
-        ];
-    });
+        // 🎯 3️⃣ Normalize & Merge
+        $normalizedTransactions = $transactionsQuery->map(function ($item) {
+            return (object) [
+                'id' => $item->id,
+                'created_at' => $item->created_at,
+                'amount' => $item->amount,
+                'transaction_type' => $item->transaction_type,
+                'status' => $item->status ?? null,
+                'reason' => null,
+                'source' => 'transaction',
+            ];
+        });
 
-    $normalizedWalletTransactions = $walletTransactionsQuery->map(function ($item) {
-        return (object) [
-            'id' => $item->id,
-            'created_at' => $item->created_at,
-            'amount' => $item->amount,
-            'transaction_type' => $item->type,
-            'status' => null,
-            'reason' => $item->reason,
-            'source' => 'wallet',
-        ];
-    });
+        $normalizedWalletTransactions = $walletTransactionsQuery->map(function ($item) {
+            return (object) [
+                'id' => $item->id,
+                'created_at' => $item->created_at,
+                'amount' => $item->amount,
+                'transaction_type' => $item->type,
+                'status' => null,
+                'reason' => $item->reason,
+                'source' => 'wallet',
+            ];
+        });
 
-    // 🎯 4️⃣ Merge & Paginate (using Laravel's LengthAwarePaginator)
-    $merged = $normalizedTransactions->merge($normalizedWalletTransactions)
-        ->sortByDesc('created_at')
-        ->values();
+        // 🎯 4️⃣ Merge & Paginate (using Laravel's LengthAwarePaginator)
+        $merged = $normalizedTransactions->merge($normalizedWalletTransactions)
+            ->sortByDesc('created_at')
+            ->values();
 
-    $page = $request->input('page', 1);
-    $paginated = new \Illuminate\Pagination\LengthAwarePaginator(
-        $merged->forPage($page, $perPage),
-        $merged->count(),
-        $perPage,
-        $page,
-        ['path' => $request->url(), 'query' => $request->query()]
-    );
+        $page = $request->input('page', 1);
+        $paginated = new \Illuminate\Pagination\LengthAwarePaginator(
+            $merged->forPage($page, $perPage),
+            $merged->count(),
+            $perPage,
+            $page,
+            ['path' => $request->url(), 'query' => $request->query()]
+        );
 
-    // 🎯 5️⃣ Wallet info
-    $wallet = Wallet::where('user_id', $userId)->first();
+        // 🎯 5️⃣ Wallet info
+        $wallet = Wallet::where('user_id', $userId)->first();
 
-    // 🎯 6️⃣ Return to view
-    return view('pages.points', [
-        'merged' => $paginated,
-        'wallet' => $wallet,
-        'search' => $search,
-        'status' => $status,
-        'type' => $type,
-    ]);
-}
+        // 🎯 6️⃣ Return to view
+        return view('pages.points', [
+            'merged' => $paginated,
+            'wallet' => $wallet,
+            'search' => $search,
+            'status' => $status,
+            'type' => $type,
+        ]);
+    }
 
 
     public function profile()
@@ -634,54 +423,16 @@ public function storePushSubscription(Request $request)
 
     public function ads()
     {
-            $active_promotions = Promotion::where('user_id', Auth::id())
-    ->latest()
-    ->paginate(9);
+        $active_promotions = Promotion::where('user_id', Auth::id())
+            ->latest()
+            ->paginate(9);
 
-    $group_promotions = GroupPromotion::where('user_id', Auth::id())
-    ->latest()
-    ->paginate(9);
+        $group_promotions = GroupPromotion::where('user_id', Auth::id())
+            ->latest()
+            ->paginate(9);
 
         return view('pages.ads', compact('active_promotions', 'group_promotions'));
     }
-
-    // public function addContact(Request $request)
-    // {
-    //     $request->validate([
-    //         'promotion_id' => 'required|exists:promotions,id',
-    //     ]);
-
-    //     // Check if the promotion has already been used by the user
-    //     if (!DB::table('promotion_user')->where('promotion_id', $request->promotion_id)->where('user_id', Auth::id())->exists()) {
-    //         // Create an entry in the pivot table
-    //         DB::table('promotion_user')->insert([
-    //             'promotion_id' => $request->promotion_id,
-    //             'user_id' => Auth::id(),
-    //             'created_at' => now(),
-    //             'updated_at' => now(),
-    //         ]);
-
-    //         // Update the user's wallet
-    //         $wallet = wallet::where('user_id', Auth::id())->first();
-
-    //         if ($wallet) {
-    //             $wallet->balance += 10; // Add 10 to the wallet balance
-    //             $wallet->save();
-
-    //             DB::table('wallet_transactions')->insert([
-    //                 'user_id'    => Auth::id(),
-    //                 'type'       => 'credit',
-    //                 'amount'     => 10,
-    //                 'reason'     => 'Add Contact',
-    //                 'created_at' => now(),
-    //                 'updated_at' => now(),
-    //             ]);
-    //         }
-    //     }
-    //     // Redirect to the external link
-    //     return redirect($request->input('external_link'));
-    // }
-
 
     public function addContact(Request $request)
     {
