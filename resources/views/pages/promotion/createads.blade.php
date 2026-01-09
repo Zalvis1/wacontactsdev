@@ -5,6 +5,22 @@
         <div class="max-w-6xl mx-auto px-4">
             <h1 class="text-3xl font-bold text-gray-800 mb-6">Create Promotion</h1>
 
+            <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-6">
+                <button class="flex items-center gap-2 text-green-700 font-semibold"
+                    onclick="document.getElementById('video-guide').classList.toggle('hidden')">
+                    <i class="fa-solid fa-circle-play"></i>
+                    Watch 60-sec guide: How to create a listing
+                </button>
+
+                <div id="video-guide" class="hidden mt-4 aspect-video">
+                    <iframe class="w-full h-full rounded-md"
+                        src="https://www.youtube.com/embed/OaFcNNd05Wc?rel=0&modestbranding=1" loading="lazy"
+                        allowfullscreen>
+                    </iframe>
+                </div>
+            </div>
+
+
             @if (auth()->check() && auth()->user()->hasActivePlan())
                 @php
                     $user = auth()->user();
@@ -133,14 +149,14 @@
                     <div class="lg:col-span-2 space-y-6 bg-white p-6 rounded-xl shadow-sm">
                         <div id="promotionFields" class="space-y-6">
                             <div>
-                                <label class="block text-sm font-medium text-gray-700">Title *</label>
+                                <label class="block text-sm font-medium text-gray-700">Title <span class="text-red-500">*</span></label>
                                 <input type="text" name="name" id="title" required
                                     class="w-full border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500"
                                     placeholder="What are you promoting?" />
                             </div>
 
                             <div>
-                                <label class="block text-sm font-medium text-gray-700">Description *</label>
+                                <label class="block text-sm font-medium text-gray-700">Description <span class="text-red-500">*</span></label>
                                 <textarea name="description" id="description" rows="4" required
                                     class="w-full border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500"
                                     placeholder="Describe your promotion..."></textarea>
@@ -156,7 +172,7 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                 d="M3 4a1 1 0 011-1h4a1 1 0 01.894.553L10 6h10a1 1 0 011 1v11a1 1 0 01-1 1H4a1 1 0 01-1-1V4z" />
                                         </svg>
-                                        Category *
+                                        Category <span class="text-red-500">*</span>
                                     </label>
                                     <select name="category_id" id="category"
                                         class="w-full border border-gray-300 rounded-lg bg-gray-50 focus:bg-white focus:ring-2 focus:ring-green-500 focus:border-green-500 transition text-sm py-2 px-3"
@@ -177,7 +193,7 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                 d="M12 11c0 1.105-.895 2-2 2s-2-.895-2-2 .895-2 2-2 2 .895 2 2zM12 2a10 10 0 00-9.95 9H2a10 10 0 0110-10z" />
                                         </svg>
-                                        State *
+                                        State <span class="text-red-500">*</span>
                                     </label>
                                     <x-select-state-input name="location"
                                         class="w-full border border-gray-300 rounded-lg bg-gray-50 focus:bg-white focus:ring-2 focus:ring-green-500 focus:border-green-500 transition text-sm py-2 px-3" />
@@ -186,18 +202,35 @@
 
 
                             <div>
-                                <label class="block mb-2 text-sm font-medium text-gray-700">Images</label>
-                                <div id="dropzone"
-                                    class="w-full p-6 border-2 border-dashed border-gray-300 rounded-lg text-center cursor-pointer hover:border-green-500 transition">
-                                    <p class="text-gray-500">Drop images here or click to upload</p>
-                                    <input type="file" name="images" id="images" accept="image/*" hidden>
+    <label class="block mb-2 text-sm font-medium text-gray-700">
+        Images <span class="text-red-500">*</span>
+    </label>
 
-                                    <button type="button" onclick="document.getElementById('images').click()"
-                                        class="mt-3 bg-green-500 text-white text-sm px-4 py-2 rounded-md hover:bg-green-600">Choose
-                                        Files</button>
-                                </div>
-                                <div id="previewImages" class="mt-4 grid grid-cols-3 gap-3"></div>
-                            </div>
+    <div id="dropzone"
+        class="w-full p-6 border-2 border-dashed border-gray-300 rounded-lg text-center cursor-pointer hover:border-green-500 transition">
+        <p class="text-gray-500">Drop images here or click to upload</p>
+
+        <input
+        type="file"
+        name="images"
+        id="images"
+        accept="image/*"
+        required
+        class="block w-full text-sm text-gray-700
+               file:mr-4 file:py-2 file:px-4
+               file:rounded-md file:border-0
+               file:text-sm file:font-medium
+               file:bg-green-500 file:text-white
+               hover:file:bg-green-600
+               border border-gray-300 rounded-md
+               cursor-pointer focus:outline-none focus:ring-2 focus:ring-green-500"
+    >
+
+    </div>
+
+    <div id="previewImages" class="mt-4 grid grid-cols-2 gap-3"></div>
+</div>
+
 
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
@@ -215,7 +248,7 @@
                                 <!-- Contact / Link field -->
                                 <div id="contactField">
                                     <label class="block mb-2 text-sm text-gray-700 contact-label">WhatsApp Number
-                                        *</label>
+                                        <span class="text-red-500">*</span></label>
                                     <input type="text" name="phone" id="phone" required
                                         placeholder="+234..."
                                         class="w-full border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500">
@@ -230,19 +263,12 @@
                             </div>
                         </div>
 
-                        <!-- SUBMIT -->
-                        <!--<div class="flex justify-end mt-8">-->
-                        <!--    <button type="submit" id="submitBtn"-->
-                        <!--        class="flex items-center gap-2 bg-green-500 text-white px-6 py-2 rounded-lg shadow hover:bg-green-600">-->
-                        <!--        🚀 Publish Promotion-->
-                        <!--    </button>-->
-                        <!--</div>-->
                         <div class="flex justify-end mt-8">
-                                <button type="submit" id="submitBtn"
-                                    class="flex items-center gap-2 bg-green-500 text-white px-6 py-2 rounded-lg shadow hover:bg-green-600">
-                                    <div id="loader" class="spinner hidden"></div>
-                                    <span id="btnText">🚀 Publish Promotion</span>
-                                </button>
+                            <button type="submit" id="submitBtn"
+                                class="flex items-center gap-2 bg-green-500 text-white px-6 py-2 rounded-lg shadow hover:bg-green-600">
+                                <div id="loader" class="spinner hidden"></div>
+                                <span id="btnText">🚀 Publish Promotion</span>
+                            </button>
                         </div>
 
 
@@ -302,14 +328,14 @@
                 const type = document.querySelector('input[name="promotion_type"]:checked')?.value;
                 if (type === 'group') {
                     contactField.innerHTML = `
-        <label class="block mb-2 text-sm text-gray-700">Group WhatsApp Link *</label>
+        <label class="block mb-2 text-sm text-gray-700">Group WhatsApp Link <span class="text-red-500">*</span></label>
         <input type="url" name="link" id="group_link" required placeholder="https://chat.whatsapp.com/..."
           class="w-full border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500">
         <p class="text-xs text-gray-500 mt-1">Provide your WhatsApp group invite link.</p>`;
                     groupBanner?.classList.remove('hidden');
                 } else {
                     contactField.innerHTML = `
-        <label class="block mb-2 text-sm text-gray-700">WhatsApp Number *</label>
+        <label class="block mb-2 text-sm text-gray-700">WhatsApp Number <span class="text-red-500">*</span></label>
         <input type="text" name="phone" id="phone" required placeholder="+234..."
           class="w-full border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500">
         <p class="text-xs text-gray-500 mt-1">Include your country code.</p>`;
@@ -389,19 +415,50 @@
                 const hiddenDuration = document.querySelector('input[name="duration"]');
                 let amount = 0;
 
+
                 if (!selectedPlan) return;
+
+                // // 🧭 Determine duration & plan
+                // if (selectedPlan === 'basic') {
+                //     durationContainer.classList.remove('opacity-50');
+                //     const dur = getDurationValue();
+                //     amount = DURATION_RATES[dur] || 0;
+                // } else {
+                //     // For featured or premium
+                //     durationContainer.classList.add('opacity-50');
+                //     if (hiddenDuration) hiddenDuration.value = '30 days';
+                //     amount = PRICES[selectedPlan] || 0;
+                // }
 
                 // 🧭 Determine duration & plan
                 if (selectedPlan === 'basic') {
+                    // ENABLE duration
                     durationContainer.classList.remove('opacity-50');
+                    durationContainer.classList.remove('hidden');
+
+                    if (hiddenDuration) {
+                        hiddenDuration.type = 'text'; // enable validation
+                        hiddenDuration.required = true;
+                        hiddenDuration.value = '';
+                    }
+
                     const dur = getDurationValue();
                     amount = DURATION_RATES[dur] || 0;
+
                 } else {
-                    // For featured or premium
+                    // FEATURED / PREMIUM
                     durationContainer.classList.add('opacity-50');
-                    if (hiddenDuration) hiddenDuration.value = '30 days';
+                    durationContainer.classList.add('hidden');
+
+                    if (hiddenDuration) {
+                        hiddenDuration.type = 'hidden'; // disable validation
+                        hiddenDuration.required = false;
+                        hiddenDuration.value = '30 days'; // fallback
+                    }
+
                     amount = PRICES[selectedPlan] || 0;
                 }
+
 
                 /**
                  * 🔁 Plan logic synced with backend:
@@ -473,24 +530,57 @@
             updateAmount(); // initial amount calculation
 
 
-            // === 4️⃣ Image Upload + Drag & Drop Preview ===
             const imageInput = document.getElementById('images');
             const previewContainer = document.getElementById('previewImages');
             const dropzone = document.getElementById('dropzone');
 
+            const MAX_IMAGE_SIZE_MB = 2;
+
+            function formatBytes(bytes) {
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                if (bytes === 0) return '0 Bytes';
+                const i = Math.floor(Math.log(bytes) / Math.log(1024));
+                return (bytes / Math.pow(1024, i)).toFixed(2) + ' ' + sizes[i];
+            }
+
             if (imageInput && previewContainer) {
                 imageInput.addEventListener('change', function() {
                     previewContainer.innerHTML = '';
+
                     Array.from(this.files).forEach(file => {
                         if (!file.type.startsWith('image/')) return;
+
+                        // wrapper
+                        const wrapper = document.createElement('div');
+                        wrapper.className = 'border rounded-lg p-2';
+
+                        // image
+                        const img = document.createElement('img');
+                        img.className = 'w-full h-32 object-cover rounded-lg border';
+
+                        // details
+                        const details = document.createElement('div');
+                        details.className = 'text-xs text-gray-600 mt-1';
+                        details.textContent =
+                            `Name: ${file.name} • Size: ${formatBytes(file.size)}`;
+
+                        // size warning
+                        if (file.size / (1024 * 1024) > MAX_IMAGE_SIZE_MB) {
+                            const warning = document.createElement('div');
+                            warning.className = 'text-red-500 text-xs mt-1';
+                            warning.textContent = `Warning: Image exceeds ${MAX_IMAGE_SIZE_MB} MB`;
+                            wrapper.appendChild(warning);
+                        }
+
                         const reader = new FileReader();
                         reader.onload = e => {
-                            const img = document.createElement('img');
                             img.src = e.target.result;
-                            img.className = 'w-full h-32 object-cover rounded-lg border';
-                            previewContainer.appendChild(img);
                         };
                         reader.readAsDataURL(file);
+
+                        wrapper.appendChild(img);
+                        wrapper.appendChild(details);
+                        previewContainer.appendChild(wrapper);
                     });
                 });
             }
@@ -500,9 +590,11 @@
                     e.preventDefault();
                     dropzone.classList.add('border-green-500', 'bg-green-50');
                 });
+
                 dropzone.addEventListener('dragleave', () => {
                     dropzone.classList.remove('border-green-500', 'bg-green-50');
                 });
+
                 dropzone.addEventListener('drop', e => {
                     e.preventDefault();
                     dropzone.classList.remove('border-green-500', 'bg-green-50');
@@ -516,7 +608,8 @@
             const btn = document.getElementById("submitBtn");
 
             document.getElementById("loader").classList.remove("hidden"); // show spinner
-            document.getElementById("btnText").textContent = "Publishing..."; // change only the text
+            document.getElementById("btnText").textContent =
+                "Publishing..."; // change only the text
 
             btn.disabled = true;
             btn.classList.add("opacity-50", "cursor-not-allowed");

@@ -104,29 +104,21 @@
         @endif
     </div>
 
-    {{-- 📝 Details --}}
-    <article class="bg-white rounded-xl shadow p-6 space-y-5">
+     {{-- ================= MAIN CONTENT ================= --}}
+    <article class="bg-white rounded-xl shadow p-6 space-y-6">
 
-        {{-- H1 --}}
         <h1 class="text-2xl font-bold text-gray-900">
             {{ $promotion->name ?? $groupPromotion->name }}
         </h1>
 
-        {{-- Meta --}}
         <div class="flex flex-wrap items-center gap-4 text-sm text-gray-500">
-            <span>
-                <i class="fas fa-map-marker-alt mr-1"></i>
-                {{ $promotion->state ?? $groupPromotion->state ?? 'Nigeria' }}
-            </span>
-
-            {{-- ✅ Category Component --}}
+            <span>📍 {{ $promotion->state ?? $groupPromotion->state ?? 'Nigeria' }}</span>
             <x-category-pill
                 :name="$promotion->category->name ?? $groupPromotion->category->name ?? 'Uncategorized'"
                 :slug="$promotion->category->slug ?? $groupPromotion->category->slug ?? null"
             />
         </div>
 
-        {{-- Description --}}
         <section>
             <h2 class="sr-only">Description</h2>
             <p class="text-gray-700 leading-relaxed">
@@ -134,48 +126,104 @@
             </p>
         </section>
 
-        {{-- CTA --}}
-        <div class="flex flex-wrap items-center gap-3 mt-6">
+        {{-- ================= CTA + MODAL (FIXED) ================= --}}
+        @auth
+        @php
+            $promo = $promotion ?? $groupPromotion;
 
-            @auth
-                @php
-                    $isGroup = isset($groupPromotion);
-                    $promo = $promotion ?? $groupPromotion;
+            $contactPayload = [
+                'name' => $promo->name,
+                'image' => !empty($promo->image)
+                    ? asset('public/' . $promo->image)
+                    : asset('assets/images/logo_mow.webp'),
+                'url' => route('showPromotion', $promo->slug),
+                'type' => !empty($promo->link) ? 'group' : 'direct',
+                'phone' => !empty($promo->phone)
+                    ? preg_replace('/[^0-9]/', '', $promo->phone)
+                    : '',
+                'groupLink' => $promo->link ?? '',
+                'message' => '',
+            ];
+        @endphp
 
-                    if (!empty($promo->link)) {
-                        $formRoute = route('join.group');
-                        $hiddenFieldName = $isGroup ? 'grouppromotion_id' : 'promotion_id';
-                        $externalLink = $promo->link;
-                        $buttonText = 'Join Group';
-                    } else {
-                        $formRoute = route('add.contact');
-                        $hiddenFieldName = $isGroup ? 'grouppromotion_id' : 'promotion_id';
-                        $externalLink = 'https://wa.me/' . preg_replace('/[^0-9]/', '', $promo->phone);
-                        $buttonText = 'Chat on WhatsApp';
-                    }
-                @endphp
+        <div x-data="{ contact: null }">
 
-                <form method="POST" action="{{ $formRoute }}">
-                    @csrf
-                    <input type="hidden" name="{{ $hiddenFieldName }}" value="{{ $promo->id }}">
-                    <input type="hidden" name="external_link" value="{{ $externalLink }}">
+            <button
+                type="button"
+                @click="contact = @js($contactPayload)"
+                class="w-full rounded-lg bg-emerald-600 py-2 text-white text-sm hover:bg-emerald-700"
+            >
+                {{ !empty($promo->link) ? 'Join WhatsApp Group' : 'Chat on WhatsApp' }}
+            </button>
 
-                    <button
-                        type="submit"
-                        class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2 rounded-lg flex items-center gap-2 shadow"
-                    >
-                        <i class="fab fa-whatsapp"></i>
-                        {{ $buttonText }}
-                    </button>
-                </form>
-            @else
-                <button
-                    @click="modalOpen = true"
-                    class="bg-emerald-100 text-emerald-700 px-6 py-2 rounded-lg"
-                >
-                    Sign up to continue
-                </button>
-            @endauth
+            {{-- ================= CONTACT MODAL ================= --}}
+            <template x-if="contact">
+                <div class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center"
+                     @click.self="contact = null">
+
+                    <div class="bg-white rounded-xl p-6 w-11/12 max-w-md space-y-4">
+
+                        <div class="flex items-center gap-3">
+                            <img :src="contact.image" class="w-12 h-12 rounded-full object-cover">
+                            <div>
+                                <h3 class="font-semibold text-gray-800" x-text="contact.name"></h3>
+                                <p class="text-sm text-gray-500"
+                                   x-text="contact.type === 'group' ? 'WhatsApp Group' : 'WhatsApp Contact'"></p>
+                            </div>
+                        </div>
+
+                        {{-- Presets (direct only) --}}
+                        <div x-show="contact.type === 'direct'" class="flex flex-wrap gap-2">
+                            <button @click="contact.message = 'Hi, I found your listing on WaContacts 👋'"
+                                class="text-xs px-3 py-1 rounded-full bg-gray-100 hover:bg-emerald-100">👋 Say Hi</button>
+                            <button @click="contact.message = 'Hello, is this still available?'"
+                                class="text-xs px-3 py-1 rounded-full bg-gray-100 hover:bg-emerald-100">📦 Availability</button>
+                            <button @click="contact.message = 'Hi, I’d like to know your pricing.'"
+                                class="text-xs px-3 py-1 rounded-full bg-gray-100 hover:bg-emerald-100">💰 Pricing</button>
+                        </div>
+
+                        <div x-show="contact.type === 'direct'">
+                            <label class="text-sm font-medium">Message</label>
+                            <input x-model="contact.message"
+                                class="w-full border rounded-lg text-sm p-2 mt-1">
+                        </div>
+
+                        <div class="flex justify-between items-center pt-3">
+
+                            <a x-show="contact.type === 'direct'"
+                               :href="'https://wa.me/' + contact.phone + '?text=' +
+                                    encodeURIComponent(
+                                        (contact.message || 'Hi, I found you on WaContacts!') +
+                                        '\n\nListing: ' + contact.url
+                                    )"
+                               target="_blank"
+                               class="bg-emerald-600 text-white px-4 py-2 rounded-lg">
+                                Open WhatsApp
+                            </a>
+
+                            <a x-show="contact.type === 'group'"
+                               :href="contact.groupLink"
+                               target="_blank"
+                               class="bg-emerald-600 text-white px-4 py-2 rounded-lg">
+                                Join Group
+                            </a>
+
+                            <button @click="contact = null"
+                                class="text-sm text-gray-500 hover:text-gray-700">
+                                Close
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        @else
+            <a href="{{ route('register') }}"
+               class="inline-block bg-emerald-100 text-emerald-700 px-6 py-2 rounded-lg">
+                Sign up to continue
+            </a>
+        @endauth
 
             <button
                 onclick="navigator.share({ title: '{{ $promotion->name ?? $groupPromotion->name }}', url: '{{ url()->current() }}' })"
@@ -184,7 +232,6 @@
                 <i class="fas fa-share-alt"></i>
                 Share
             </button>
-        </div>
     </article>
 
     {{-- 🧩 Related --}}

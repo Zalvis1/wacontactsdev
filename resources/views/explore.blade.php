@@ -59,7 +59,7 @@
 
             {{-- Saved --}}
             @auth
-                <a href="{{ route('promotion.save') }}"
+                <a href="{{ route('promotion.saved') }}"
                     class="flex items-center gap-2 text-sm bg-emerald-100 text-emerald-700 px-3 py-2 rounded-lg hover:bg-emerald-200">
                     <i class="fas fa-bookmark"></i>
                     <span class="hidden sm:inline">Saved</span>
@@ -202,11 +202,35 @@
 
                         {{-- CONTENT --}}
                         <div class="p-4 space-y-2">
-                            <h2 class="font-semibold text-gray-800 text-sm truncate">
-                                <a href="{{ route('showPromotion', $promotion->slug) }}" class="hover:underline">
-                                    {{ $promotion->name }}
-                                </a>
-                            </h2>
+
+                            <!-- Meta row: Price + Location -->
+<div class="flex items-center justify-between text-xs text-gray-500 mb-1">
+    <!-- Price -->
+    <span class="font-medium text-green-600">
+        {{ $promotion->price ? '₦' . number_format($promotion->price) : 'Contact for price' }}
+    </span>
+
+    <!-- Location -->
+    @if($promotion->state)
+        <span class="flex items-center gap-1 truncate max-w-[60%]">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M12 11c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M12 21s-6-5.686-6-10a6 6 0 1112 0c0 4.314-6 10-6 10z" />
+            </svg>
+            {{ $promotion->state }}
+        </span>
+    @endif
+</div>
+
+<!-- Listing Title -->
+<h2 class="font-semibold text-gray-800 text-sm truncate">
+    <a href="{{ route('showPromotion', $promotion->slug) }}" class="hover:underline">
+        {{ $promotion->name }}
+    </a>
+</h2>
+
 
                             <p class="text-xs text-gray-500 line-clamp-2">
                                 {{ $promotion->description }}

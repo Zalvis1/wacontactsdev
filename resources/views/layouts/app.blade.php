@@ -1,32 +1,31 @@
 <!DOCTYPE html>
-<html lang="en"
-    x-data="{ dark: localStorage.getItem('theme') === 'dark', openPaymentModal: false }"
-    x-init="$watch('dark', val => {
-        document.documentElement.classList.toggle('dark', val);
-        localStorage.setItem('theme', val ? 'dark' : 'light');
-    })"
-    :class="{ 'dark': dark }"
->
+<html lang="en" x-data="{ dark: localStorage.getItem('theme') === 'dark', openPaymentModal: false }" x-init="$watch('dark', val => {
+    document.documentElement.classList.toggle('dark', val);
+    localStorage.setItem('theme', val ? 'dark' : 'light');
+})" :class="{ 'dark': dark }">
 
 <head>
     <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-G4L0JMX98K"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-G4L0JMX98K"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
 
-  gtag('config', 'G-G4L0JMX98K');
-</script>
+        function gtag() {
+            dataLayer.push(arguments);
+        }
+        gtag('js', new Date());
+
+        gtag('config', 'G-G4L0JMX98K');
+    </script>
 
 
-@php
-  use Combindma\FacebookPixel\Facades\MetaPixel;
-@endphp
+    @php
+        use Combindma\FacebookPixel\Facades\MetaPixel;
+    @endphp
 
-@if (MetaPixel::isEnabled())
-  @include('meta-pixel::head')
-@endif
+    @if (MetaPixel::isEnabled())
+        @include('meta-pixel::head')
+    @endif
 
 
 
@@ -34,8 +33,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Wacontacts – Promote Your Business on WhatsApp')</title>
-<meta name="description" content="@yield('meta_description', 'Wacontacts helps businesses promote their products and connect with real customers directly on WhatsApp. Grow your brand visibility with trusted digital marketing tools.')">
-<meta name="keywords" content="@yield('meta_keywords', 'whatsapp marketing, whatsapp business promotion, wacontacts, digital marketing, customer communication, business growth')">
+    <meta name="description" content="@yield('meta_description', 'Wacontacts helps businesses promote their products and connect with real customers directly on WhatsApp. Grow your brand visibility with trusted digital marketing tools.')">
+    <meta name="keywords" content="@yield('meta_keywords', 'whatsapp marketing, whatsapp business promotion, wacontacts, digital marketing, customer communication, business growth')">
 
 
     <!-- Progressive Web App -->
@@ -51,9 +50,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.1/css/all.min.css" />
 
     <!-- Tailwind + Vite -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
-
+        <script src="https://cdn.tailwindcss.com"></script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
@@ -75,17 +72,17 @@
     <!-- Main Content -->
     <main class="min-h-screen">
 
-<div class="min-h-screen bg-white dark:bg-gray-950 transition-colors duration-500">
+        <div class="min-h-screen bg-white dark:bg-gray-950 transition-colors duration-500">
 
-     <!-- Navigation -->
-        @include('layouts.header')
+            <!-- Navigation -->
+            @include('layouts.header')
 
-        {{ $slot }}
+            {{ $slot }}
 
-                <x-pwa-icons />
-                <x-continue-promotion-prompt />
+            <x-pwa-icons />
+            <x-continue-promotion-prompt />
 
-</div>
+        </div>
     </main>
 
     <!-- Footer -->
@@ -97,14 +94,9 @@
     @include('layouts.payment-modal')
 
     <!-- PWA Notification Prompt -->
-    <x-pwa-prompt
-    icon="{{ asset('assets/images/logo_mow.webp') }}"
-    title="Install Wacontacts ❤️"
-    message="Install the app and enable notifications to receive instant updates, tools & automation."
-    installText="Install App"
-    notifyText="Enable Notifications"
-    laterText="Later"
-/>
+    <x-pwa-prompt icon="{{ asset('assets/images/logo_mow.webp') }}" title="Install Wacontacts ❤️"
+        message="Install the app and enable notifications to receive instant updates, tools & automation."
+        installText="Install App" notifyText="Enable Notifications" laterText="Later" />
 
 
     <!-- Service Worker Registration -->
@@ -154,123 +146,107 @@
         }
     </script>
 
-        <!-- 🌐 Global Report Modal -->
-<div
-    x-data="{ open: false, promotionId: null, reason: '' }"
-    x-on:open-report.window="
+    <!-- 🌐 Global Report Modal -->
+    <div x-data="{ open: false, promotionId: null, reason: '' }"
+        x-on:open-report.window="
         open = true;
         promotionId = $event.detail.id;
         reason = '';
     "
-    x-cloak
->
-    <!-- Background -->
-    <div
-        x-show="open"
-        x-transition.opacity
-        @click.self="open = false"
-        class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center"
-    >
-        <div
-            x-transition.scale
-            class="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-md p-6 relative"
-        >
-            <button
-                @click="open = false"
-                class="absolute top-3 right-3 text-gray-400 hover:text-gray-600 text-xl"
-            >&times;</button>
+        x-cloak>
+        <!-- Background -->
+        <div x-show="open" x-transition.opacity @click.self="open = false"
+            class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center">
+            <div x-transition.scale
+                class="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-md p-6 relative">
+                <button @click="open = false"
+                    class="absolute top-3 right-3 text-gray-400 hover:text-gray-600 text-xl">&times;</button>
 
-            <h2 class="text-lg font-semibold text-red-600 mb-2">Report Promotion</h2>
-            <p class="text-sm text-gray-500 mb-4">
-                Tell us why you're reporting this post (optional).
-            </p>
+                <h2 class="text-lg font-semibold text-red-600 mb-2">Report Promotion</h2>
+                <p class="text-sm text-gray-500 mb-4">
+                    Tell us why you're reporting this post (optional).
+                </p>
 
-            <textarea
-                x-model="reason"
-                placeholder="Reason (optional)"
-                class="w-full border border-gray-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-red-500 outline-none"
-            ></textarea>
+                <textarea x-model="reason" placeholder="Reason (optional)"
+                    class="w-full border border-gray-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-red-500 outline-none"></textarea>
 
-            <div class="flex justify-end gap-3 mt-4">
-                <button
-                    @click="open = false"
-                    class="px-3 py-1 text-gray-600 hover:text-gray-800 text-sm"
-                >
-                    Cancel
-                </button>
-                <button
-                    @click="submitReport(promotionId, reason)"
-                    class="bg-red-600 hover:bg-red-700 text-white text-sm font-semibold px-4 py-2 rounded-lg"
-                >
-                    Submit
-                </button>
+                <div class="flex justify-end gap-3 mt-4">
+                    <button @click="open = false" class="px-3 py-1 text-gray-600 hover:text-gray-800 text-sm">
+                        Cancel
+                    </button>
+                    <button @click="submitReport(promotionId, reason)"
+                        class="bg-red-600 hover:bg-red-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+                        Submit
+                    </button>
+                </div>
             </div>
         </div>
+
+        <!-- 🔥 JS for handling the report -->
+        <script>
+            async function submitReport(id, reason) {
+                try {
+                    const response = await fetch(`/promotion/${id}/report`, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            reason
+                        })
+                    });
+
+                    // Parse response safely
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        // ✅ Success: show one alert only
+                        alert(data.message || 'Reported successfully.');
+                    } else {
+                        // ❌ Server returned an error
+                        alert(data.message || 'Failed to report.');
+                    }
+
+                    // ✅ Close modal cleanly using Alpine’s global helper
+                    const modalRoot = document.querySelector('[x-data][x-cloak]');
+                    if (modalRoot && modalRoot.__x) {
+                        modalRoot.__x.$data.open = false;
+                        modalRoot.__x.$data.reason = '';
+                        modalRoot.__x.$data.promotionId = null;
+                    }
+                } catch (error) {
+                    console.error('Error submitting report:', error);
+                    alert('Network or server error.');
+                }
+            }
+        </script>
+
     </div>
 
-    <!-- 🔥 JS for handling the report -->
+
     <script>
-    async function submitReport(id, reason) {
-        try {
-            const response = await fetch(`/promotion/${id}/report`, {
-                method: 'POST',
-                headers: {
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                    'Accept': 'application/json',
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ reason })
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('[data-promotion-id]').forEach(el => {
+                const id = el.dataset.promotionId;
+
+                fetch(`/promotion/${id}/view`, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        },
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        const viewEl = document.getElementById(`views-${id}`);
+                        if (viewEl && data.views) {
+                            viewEl.textContent = data.views;
+                        }
+                    })
+                    .catch(console.error);
             });
-
-            // Parse response safely
-            const data = await response.json();
-
-            if (response.ok) {
-                // ✅ Success: show one alert only
-                alert(data.message || 'Reported successfully.');
-            } else {
-                // ❌ Server returned an error
-                alert(data.message || 'Failed to report.');
-            }
-
-            // ✅ Close modal cleanly using Alpine’s global helper
-            const modalRoot = document.querySelector('[x-data][x-cloak]');
-            if (modalRoot && modalRoot.__x) {
-                modalRoot.__x.$data.open = false;
-                modalRoot.__x.$data.reason = '';
-                modalRoot.__x.$data.promotionId = null;
-            }
-        } catch (error) {
-            console.error('Error submitting report:', error);
-            alert('Network or server error.');
-        }
-    }
-</script>
-
-</div>
-
-
-    <script>
-document.addEventListener('DOMContentLoaded', () => {
-  document.querySelectorAll('[data-promotion-id]').forEach(el => {
-    const id = el.dataset.promotionId;
-
-    fetch(`/promotion/${id}/view`, {
-      method: 'POST',
-      headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
-    })
-      .then(res => res.json())
-      .then(data => {
-        const viewEl = document.getElementById(`views-${id}`);
-        if (viewEl && data.views) {
-          viewEl.textContent = data.views;
-        }
-      })
-      .catch(console.error);
-  });
-});
-
-
+        });
     </script>
 
     <!-- Core Scripts -->
@@ -278,7 +254,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <script src="{{ asset('assets/js/bootstrap.bundle.min.js') }}"></script>
     <script src="{{ asset('assets/js/main.js') }}"></script>
     <script src="{{ asset('assets/js/tinymce/tinymce.min.js') }}"></script>
-        <script src="{{ asset('assets/js/tailwind.js') }}"></script>
+    <script src="{{ asset('assets/js/tailwind.js') }}"></script>
 
 
     @stack('scripts')

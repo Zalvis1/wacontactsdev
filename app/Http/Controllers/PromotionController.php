@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Models\Promotion;
 use App\Models\Grouppromotion;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Mail; // Import the Mail facade
 
 class PromotionController extends Controller
 {
@@ -45,6 +46,25 @@ class PromotionController extends Controller
             }
 
             session()->forget('pending_promotion.image');
+        }
+    }
+
+    public function sendEmail($promotionId, $type = 'normal')
+    {
+        if ($type === 'group') {
+            $promotion = Grouppromotion::find($promotionId);
+
+            if ($promotion) {
+                Mail::to('daraesinwang@gmail.com')
+                    ->queue(new \App\Mail\GrouppromotionMail($promotion));
+            }
+        } else {
+            $promotion = Promotion::find($promotionId);
+
+            if ($promotion) {
+                Mail::to('daraesinwang@gmail.com')
+                    ->queue(new \App\Mail\PromotionMail($promotion));
+            }
         }
     }
 
@@ -131,6 +151,8 @@ class PromotionController extends Controller
             // Normal flow (fresh upload)
         } elseif ($request->hasFile('images')) {
             $image = $request->file('images')->store('', 'public');
+            $filepath = 'uploads/' . $image;
+            $image = $filepath;
         }
 
 
@@ -168,6 +190,7 @@ class PromotionController extends Controller
                 'expires_at'  => $expiresAt,
             ]);
 
+            $this->sendEmail($promotion->id); // Send email after promotion creation
             // Update user plan if needed
             if ($plan !== 'basic' && ($plan !== $user->plan_tier || !$user->hasActivePlan())) {
                 $user->update([
@@ -186,7 +209,7 @@ class PromotionController extends Controller
             if ($tempPath = session('pending_promotion.image')) {
                 if (Storage::disk('public')->exists($tempPath)) {
                     $filename = basename($tempPath); // get abc123.jpg
-                    $finalPath = '' . $filename;
+                    $finalPath = 'uploads/' . $filename;
 
                     Storage::disk('public')->move($tempPath, $finalPath);
 
@@ -302,6 +325,8 @@ class PromotionController extends Controller
             // Normal flow
         } elseif ($request->hasFile('images')) {
             $image = $request->file('images')->store('', 'public');
+            $filepath = 'uploads/' . $image;
+            $image = $filepath;
         }
 
         DB::beginTransaction();
@@ -336,6 +361,8 @@ class PromotionController extends Controller
                 'expires_at'  => $expiresAt,
             ]);
 
+            $this->sendEmail($groupPromotion->id); // Send email after promotion creation
+
             // Update user plan if needed
             if ($plan !== 'basic' && ($plan !== $user->plan_tier || !$user->hasActivePlan())) {
                 $user->update([
@@ -354,7 +381,7 @@ class PromotionController extends Controller
             if ($tempPath = session('pending_promotion.image')) {
                 if (Storage::disk('public')->exists($tempPath)) {
                     $filename = basename($tempPath); // get abc123.jpg
-                    $finalPath = '' . $filename;
+                    $finalPath = 'uploads/' . $filename;
 
                     Storage::disk('public')->move($tempPath, $finalPath);
 

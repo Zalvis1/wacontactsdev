@@ -60,6 +60,10 @@ Route::post('/promotion/save', [SavedPromotionController::class, 'toggle'])
     ->middleware('auth')
     ->name('promotion.save');
 
+Route::get('/promotion/saved', [SavedPromotionController::class, 'index'])
+    ->middleware('auth')
+    ->name('promotion.saved');
+
 
 // Redirect user to Google
 Route::get('auth/google', [LoginController::class, 'redirectToGoogle'])->name('google.redirect');

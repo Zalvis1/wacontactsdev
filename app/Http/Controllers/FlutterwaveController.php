@@ -69,57 +69,64 @@ class FlutterwaveController extends Controller
     /**
      * Handle Flutterwave callback and credit wallet.
      */
-   public function callback(Request $request)
-{
-    $tx_ref = $request->query('tx_ref');
-    $transaction_id = $request->query('transaction_id');
+    public function callback(Request $request)
+    {
+        $tx_ref = $request->query('tx_ref');
+        $transaction_id = $request->query('transaction_id');
 
-    $deposit = Deposit::where('reference', $tx_ref)->firstOrFail();
+        $deposit = Deposit::where('reference', $tx_ref)->firstOrFail();
 
-    if ($deposit->status === 'successful') {
-        return redirect()->route('home')->with('info', 'Payment already processed.');
-    }
+        if ($deposit->status === 'successful') {
+            return redirect()->route('home')->with('info', 'Payment already processed.');
+        }
 
-    if (!$transaction_id) {
+        if (!$transaction_id) {
+            $deposit->update(['status' => 'failed', 'payment_status' => 'failed']);
+            return redirect()->route('home')->with('error', 'Missing transaction ID.');
+        }
+
+        $verify = Http::withToken(config('services.flutterwave.secret_key'))
+            ->get("https://api.flutterwave.com/v3/transactions/{$transaction_id}/verify");
+
+        if ($verify->failed()) {
+            $deposit->update(['status' => 'failed', 'payment_status' => 'failed']);
+            return redirect()->route('home')->with('error', 'Verification failed.');
+        }
+
+        $data = $verify->json('data') ?? [];
+
+        if (($data['status'] ?? '') === 'successful' && ($data['currency'] ?? '') === 'NGN') {
+            DB::transaction(function () use ($deposit, $data) {
+                $deposit->update([
+                    'status'         => 'successful',
+                    'payment_status' => 'successful',
+                    'payment_id'     => $data['id'] ?? null,
+                    'meta'           => $data,
+                ]);
+
+                $wallet = Wallet::firstOrCreate(
+                    ['user_id' => $deposit->user_id],
+                    ['balance' => 0]
+                );
+
+                $wallet->increment('balance', $deposit->amount);
+            });
+
+            if (session()->has('pending_promotion')) {
+                session(['payment_state' => 'paid']);
+            }
+
+            return redirect()->route('home')
+                ->with('success', 'Payment successful! Wallet credited.')
+                ->with('tiktok_purchase', [
+                    'value' => $deposit->amount,          // e.g. 49.99
+                    'currency' => 'NGN',
+                    'order_id' => $deposit->id,           // UNIQUE
+                    'event_id' => uniqid('ttk_', true),   // deduplication
+                ]);
+        }
+
         $deposit->update(['status' => 'failed', 'payment_status' => 'failed']);
-        return redirect()->route('home')->with('error', 'Missing transaction ID.');
-    }
-
-    $verify = Http::withToken(config('services.flutterwave.secret_key'))
-        ->get("https://api.flutterwave.com/v3/transactions/{$transaction_id}/verify");
-
-    if ($verify->failed()) {
-        $deposit->update(['status' => 'failed', 'payment_status' => 'failed']);
-        return redirect()->route('home')->with('error', 'Verification failed.');
-    }
-
-    $data = $verify->json('data') ?? [];
-
-    if (($data['status'] ?? '') === 'successful' && ($data['currency'] ?? '') === 'NGN') {
-        DB::transaction(function () use ($deposit, $data) {
-            $deposit->update([
-                'status'         => 'successful',
-                'payment_status' => 'successful',
-                'payment_id'     => $data['id'] ?? null,
-                'meta'           => $data,
-            ]);
-
-            $wallet = Wallet::firstOrCreate(
-                ['user_id' => $deposit->user_id],
-                ['balance' => 0]
-            );
-
-            $wallet->increment('balance', $deposit->amount);
-        });
-
-        if (session()->has('pending_promotion')) {
-    session(['payment_state' => 'paid']);
-}
-
-        return redirect()->route('home')->with('success', 'Payment successful! Wallet credited.');
-    }
-
-    $deposit->update(['status' => 'failed', 'payment_status' => 'failed']);
-    return redirect()->route('home')->with('error', 'Payment failed or cancelled.');
+        return redirect()->route('home')->with('error', 'Payment failed or cancelled.');
     }
 }

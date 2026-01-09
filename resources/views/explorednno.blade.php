@@ -92,7 +92,7 @@
         @auth
         <!-- Saved promotions -->
         <a
-            href="{{ route('promotion.save') }}"
+            href="{{ route('promotion.saved') }}"
             class="flex items-center gap-2 text-sm bg-emerald-100 text-emerald-700 px-3 py-2 rounded-lg hover:bg-emerald-200"
         >
             <i class="fas fa-bookmark"></i>
@@ -174,31 +174,50 @@
 
         {{-- SAVE --}}
         <button
-            @click="
-                @guest guestModal=true
-                @else
-                    fetch('{{ route('promotion.save') }}', {
-                        method: 'POST',
-                        headers: {
-                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify({ promotion_id: {{ $promotion->id }} })
-                    }).then(() => {
-                        saved.includes({{ $promotion->id }})
-                            ? saved = saved.filter(id => id !== {{ $promotion->id }})
-                            : saved.push({{ $promotion->id }})
-                    })
-                @endguest
-            "
-            class="absolute bottom-2 right-2 bg-white p-2 rounded-full shadow"
-            title="Save listing"
-        >
-            <i
-                class="fas fa-bookmark"
-                :class="saved.includes({{ $promotion->id }}) ? 'text-emerald-600' : 'text-gray-400'"
-            ></i>
-        </button>
+    @click.prevent="
+        @guest
+            guestModal = true
+        @else
+            fetch('{{ route('promotion.save') }}', {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    promotion_id: {{ $promotion->id }}
+                })
+            })
+            .then(res => {
+                if (!res.ok) throw new Error('Request failed')
+                return res.json()
+            })
+            .then(data => {
+                if (data.saved) {
+                    if (!saved.includes(data.promotion_id)) {
+                        saved.push(data.promotion_id)
+                    }
+                } else {
+                    saved = saved.filter(id => id !== data.promotion_id)
+                }
+            })
+            .catch(() => {
+                alert('Unable to save listing. Please try again.')
+            })
+        @endguest
+    "
+    class="absolute bottom-2 right-2 bg-white p-2 rounded-full shadow"
+    title="Save listing"
+>
+    <i
+        class="fas fa-bookmark"
+        :class="saved.includes({{ $promotion->id }})
+            ? 'text-emerald-600'
+            : 'text-gray-400'"
+    ></i>
+</button>
+
     </div>
 
     {{-- CONTENT --}}

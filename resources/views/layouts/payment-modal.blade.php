@@ -102,6 +102,15 @@
 
 <script>
     async function handlePaymentSelection() {
+
+        // 🔥 TikTok AddPaymentInfo event
+  if (typeof ttq !== 'undefined') {
+    ttq.track('AddPaymentInfo', {
+      content_type: 'deposit',
+      description: 'User proceeded to payment'
+    });
+  }
+
         const form = document.getElementById('paymentForm');
         const fd = new FormData(form);
         const amount = parseFloat(fd.get('amount'));

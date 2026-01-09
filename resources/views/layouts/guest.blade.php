@@ -1,57 +1,75 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        
-        <!-- Google Tag Manager -->
-<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-WPM8MSFV');</script>
-<!-- End Google Tag Manager -->
 
-<!-- Google tag (gtag.js) for GA4 + Google Ads -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-G4L0JMX98K"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+<head>
 
-  /* Google Analytics 4 */
-  gtag('config', 'G-G4L0JMX98K');
+    <!-- Google Tag Manager -->
+    <script>
+        (function(w, d, s, l, i) {
+            w[l] = w[l] || [];
+            w[l].push({
+                'gtm.start': new Date().getTime(),
+                event: 'gtm.js'
+            });
+            var f = d.getElementsByTagName(s)[0],
+                j = d.createElement(s),
+                dl = l != 'dataLayer' ? '&l=' + l : '';
+            j.async = true;
+            j.src =
+                'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+            f.parentNode.insertBefore(j, f);
+        })(window, document, 'script', 'dataLayer', 'GTM-WPM8MSFV');
+    </script>
+    <!-- End Google Tag Manager -->
 
-  /* Google Ads */
-  gtag('config', 'AW-16883164413');
-</script>
+    <!-- Google tag (gtag.js) for GA4 + Google Ads -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-G4L0JMX98K"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
 
-        
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="csrf-token" content="{{ csrf_token() }}">
+        function gtag() {
+            dataLayer.push(arguments);
+        }
+        gtag('js', new Date());
+
+        /* Google Analytics 4 */
+        gtag('config', 'G-G4L0JMX98K');
+
+        /* Google Ads */
+        gtag('config', 'AW-16883164413');
+    </script>
+
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
     {{-- Dynamic SEO --}}
-<title>{{ $title ?? 'WaContacts - Promote Your Business & Connect with Customers on WhatsApp' }}</title>
-<meta name="description" content="{{ $metaDescription ?? 'WaContacts is a digital marketing and communication platform that helps businesses promote products, reach customers, and grow sales directly through WhatsApp. List your business and connect with real customers today.' }}">
+    <title>{{ $title ?? 'WaContacts - Promote Your Business & Connect with Customers on WhatsApp' }}</title>
+    <meta name="description"
+        content="{{ $metaDescription ?? 'WaContacts is a digital marketing and communication platform that helps businesses promote products, reach customers, and grow sales directly through WhatsApp. List your business and connect with real customers today.' }}">
 
-{{-- Open Graph & Twitter for social previews --}}
-<meta property="og:title" content="{{ $title ?? 'WaContacts - Promote Your Business & Connect with Customers on WhatsApp' }}">
-<meta property="og:description" content="{{ $metaDescription ?? 'WaContacts is a marketing and communication platform that helps small businesses promote their services and engage directly with customers via WhatsApp — simple, fast, and effective business promotion.' }}">
+    {{-- Open Graph & Twitter for social previews --}}
+    <meta property="og:title"
+        content="{{ $title ?? 'WaContacts - Promote Your Business & Connect with Customers on WhatsApp' }}">
+    <meta property="og:description"
+        content="{{ $metaDescription ?? 'WaContacts is a marketing and communication platform that helps small businesses promote their services and engage directly with customers via WhatsApp — simple, fast, and effective business promotion.' }}">
 
-    
-<!-- PWA  -->
+
+    <!-- PWA  -->
     <meta name="mobile-web-app-status-bar" content="#01d679">
     <meta name="mobile-web-app-capable" content="yes">
     <link rel="manifest" href="{{ asset('/manifest.json') }}">
 
-        <!-- Fonts -->
-        <link rel="icon" type="image/png" href="{{ asset('/assets/images/logo_mow.webp') }}">
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+    <!-- Fonts -->
+    <link rel="icon" type="image/png" href="{{ asset('/assets/images/logo_mow.webp') }}">
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
 
-      <link rel="stylesheet" href="{{ asset('assets/css/all.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/all.min.css') }}">
     <!--<link rel="stylesheet" href="{{ asset('assets/css/bootstrap.min.css') }}">-->
-    
-        <link rel="apple-touch-icon" sizes="16x16" href="{{ asset('pwa/icons/ios/16.png') }}">
+
+    <link rel="apple-touch-icon" sizes="16x16" href="{{ asset('pwa/icons/ios/16.png') }}">
     <link rel="apple-touch-icon" sizes="20x20" href="{{ asset('pwa/icons/ios/20.png') }}">
     <link rel="apple-touch-icon" sizes="29x29" href="{{ asset('pwa/icons/ios/29.png') }}">
     <link rel="apple-touch-icon" sizes="32x32" href="{{ asset('pwa/icons/ios/32.png') }}">
@@ -85,33 +103,33 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
 
 
-        <!-- Scripts -->
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-        
-    </head>
-    
-    
-    <body class="font-sans text-gray-900 antialiased">
-        
-        <!-- Google Tag Manager (noscript) -->
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WPM8MSFV"
-height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-<!-- End Google Tag Manager (noscript) -->
-        
-            <x-loader></x-loader>
-        <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-gray-100">
-            <div>
-                <a href="/">
-                    <x-application-logo class="w-20 h-20 fill-current text-gray-500" />
-                </a>
-            </div>
+    <!-- Scripts -->
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-            <div class="w-full sm:max-w-md mt-6 px-6 py-4 bg-white shadow-md overflow-hidden sm:rounded-lg">
-                {{ $slot }}
-            </div>
+</head>
+
+
+<body class="font-sans text-gray-900 antialiased">
+
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WPM8MSFV" height="0" width="0"
+            style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+
+    <x-loader></x-loader>
+    <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-gray-100">
+        <div>
+            <a href="/">
+                <x-application-logo class="w-20 h-20 fill-current text-gray-500" />
+            </a>
         </div>
 
-<script src="{{ asset('/sw.js') }}"></script>
+        <div class="w-full sm:max-w-md mt-6 px-6 py-4 bg-white shadow-md overflow-hidden sm:rounded-lg">
+            {{ $slot }}
+        </div>
+    </div>
+
+    <script src="{{ asset('/sw.js') }}"></script>
     <script>
         if ("serviceWorker" in navigator) {
             // Register a service worker hosted at the root of the
@@ -128,8 +146,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             console.error("Service workers are not supported.");
         }
     </script>
-    
-     <script>
+
+    <script>
         function togglePassword(inputId, iconContainer) {
             const input = document.getElementById(inputId);
             const icon = iconContainer.querySelector('svg');
@@ -155,6 +173,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             }
         }
     </script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    </body>
+</body>
+
 </html>

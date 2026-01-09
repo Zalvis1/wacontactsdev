@@ -100,12 +100,19 @@ class PaystackController extends Controller
 
                 $wallet->increment('balance', $deposit->amount);
             });
-            
-if (session()->has('pending_promotion')) {
-    session(['payment_state' => 'paid']);
-}
 
-            return redirect()->route('home')->with('success', 'Payment successful! Wallet credited.');
+            if (session()->has('pending_promotion')) {
+                session(['payment_state' => 'paid']);
+            }
+
+            return redirect()->route('home')
+                ->with('success', 'Payment successful! Wallet credited.')
+                ->with('tiktok_purchase', [
+                    'value' => $deposit->amount,          // e.g. 49.99
+                    'currency' => 'NGN',
+                    'order_id' => $deposit->id,           // UNIQUE
+                    'event_id' => uniqid('ttk_', true),   // deduplication
+                ]);
         }
 
         $deposit->update(['status' => 'failed', 'payment_status' => 'failed']);

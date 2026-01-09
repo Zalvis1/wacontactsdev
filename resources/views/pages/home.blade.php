@@ -1,5 +1,5 @@
 <x-app-layout>
-    
+
     @if(session('registration_success'))
     <script>
         fbq('track', 'RegistrationSucccess', {
@@ -10,6 +10,29 @@
         });
     </script>
 @endif
+
+@if(session()->has('tiktok_purchase'))
+<script>
+  ttq.track('Purchase', {
+    value: {{ session('tiktok_purchase.value') }},
+    currency: '{{ session('tiktok_purchase.currency') }}',
+    order_id: '{{ session('tiktok_purchase.order_id') }}',
+    event_id: '{{ session('tiktok_purchase.event_id') }}'
+  });
+</script>
+@endif
+
+
+@if (session('debug'))
+    <script>
+        // Parse the debug data from session
+        const debugData = @json(session('debug'));
+
+        // Output to the browser console
+        console.log('Debug Information:', debugData);
+    </script>
+@endif
+
 
 
      {{-- 💫 Hero Section --}}
@@ -24,7 +47,7 @@
             </p>
             <div class="flex justify-center gap-3 animate-fadeIn delay-200">
                 <a href="{{ route('promotion.index') }}" class="bg-white text-emerald-700 font-semibold px-6 py-3 rounded-xl hover:bg-emerald-50 transition">
-                    
+
                     🚀 Create a Promotion
                 </a>
                 <a href="{{ route('explore') }}" class="border border-white/70 text-white font-semibold px-6 py-3 rounded-xl hover:bg-white/10 transition">
@@ -67,7 +90,7 @@
                class="px-3 py-2 text-sm rounded-lg {{ request('filter') === 'groups' ? 'bg-emerald-200 text-emerald-800 font-semibold' : 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' }} transition">
                 Groups
             </a>
-            
+
             @if(request()->has('filter'))
         <a href="{{ route('home') }}"
            class="px-3 py-2 text-sm flex items-center gap-1 rounded-lg bg-red-500 text-white font-medium hover:bg-red-600 transition shadow-sm">
@@ -75,7 +98,7 @@
             <span class="text-lg leading-none">✕</span>
         </a>
     @endif
-            
+
         </div>
     </div>
 </div>
@@ -98,7 +121,7 @@
                 @endif
             </h2>
 
-            <a href="{{ route('explore', ['filter' => $filter ?? 'featured']) }}" 
+            <a href="{{ route('explore', ['filter' => $filter ?? 'featured']) }}"
                class="text-emerald-600 hover:underline">View all</a>
         </div>
 
@@ -116,8 +139,8 @@
 
                         {{-- 📸 Image --}}
                         <div class="relative">
-                            <img loading="lazy" src="{{ asset('public/' . $promo->image) }}" 
-                                 alt="{{ $promo->name }}" 
+                            <img loading="lazy" src="{{ asset('public/' . $promo->image) }}"
+                                 alt="{{ $promo->name }}"
                                  class="h-48 w-full object-cover group-hover:scale-105 transition duration-300">
 
                             {{-- 🎯 Overlay Icons (unchanged) --}}
@@ -154,7 +177,7 @@
 
 
     <!-- 🚩 Report button (per promotion) -->
-<button 
+<button
     @click="$dispatch('open-report', { id: {{ $promo->id }} })"
     class="flex items-center gap-1 bg-black/50 px-2 py-1 rounded-full text-white text-xs hover:bg-red-600 transition"
 >
@@ -182,7 +205,7 @@
                             @endif
 
                             {{-- 📅 Footer --}}
-                            
+
                              {{-- 🔗 Actions --}}
                         <div class="mt-5 flex justify-between items-center">
                             @if(!empty($promo->link))
@@ -219,11 +242,11 @@
                                 </form>
                             @endif
 
-                            <a href="{{ $filter === 'groups' ? route('showGroupPromotion', $promo->slug) : route('showPromotion', $promo->slug) }}" 
+                            <a href="{{ $filter === 'groups' ? route('showGroupPromotion', $promo->slug) : route('showPromotion', $promo->slug) }}"
                                class="text-sm text-emerald-600 hover:underline">View Details</a>
                         </div>
-                            
-                           
+
+
                         </div>
                     </div>
                 @endforeach
@@ -268,8 +291,8 @@
 
                     {{-- 📸 Image --}}
                     <div class="relative">
-                        <img loading="lazy" src="{{ asset('public/' . $promotion->image) }}" 
-                             alt="{{ $promotion->name }}" 
+                        <img loading="lazy" src="{{ asset('public/' . $promotion->image) }}"
+                             alt="{{ $promotion->name }}"
                              class="w-full h-48 object-cover group-hover:scale-105 transition duration-300">
 
                         {{-- 🎯 Overlay Icons (unchanged) --}}
@@ -283,7 +306,7 @@
 
 
     <!-- 🚩 Report button (per promotion) -->
-<button 
+<button
     @click="$dispatch('open-report', { id: {{ $promotion->id }} })"
     class="flex items-center gap-1 bg-black/50 px-2 py-1 rounded-full text-white text-xs hover:bg-red-600 transition"
 >
@@ -354,7 +377,7 @@
                                 </form>
                             @endif
 
-                            <a href="{{ $filter === 'groups' ? route('showGroupPromotion', $promotion->slug) : route('showPromotion', $promotion->slug) }}" 
+                            <a href="{{ $filter === 'groups' ? route('showGroupPromotion', $promotion->slug) : route('showPromotion', $promotion->slug) }}"
                                class="text-sm text-emerald-600 hover:underline">View Details</a>
                         </div>
                     </div>
@@ -367,7 +390,7 @@
             <img loading="lazy" src="{{ asset('assets/images/wacontacts.webp') }}" alt="No promotions" class="mx-auto w-48 opacity-70">
             <h3 class="mt-6 text-gray-600 dark:text-gray-400 font-medium">No promotions yet</h3>
             <p class="text-gray-500 text-sm">Be the first to create one!</p>
-            <a href="{{ route('promotion.index') }}" 
+            <a href="{{ route('promotion.index') }}"
                class="mt-5 inline-block bg-emerald-600 text-white px-5 py-2 rounded-lg hover:bg-emerald-700 transition">
                Create Promotion
             </a>
@@ -447,7 +470,7 @@
 <!--                        </a>-->
 <!--                        <span class="text-xs font-semibold text-gray-400 dark:text-gray-500">-->
 <!--                            Last viewed: -->
-                            
+
 <!--                        </span>-->
 <!--                    </div>-->
 <!--                </div>-->
@@ -455,12 +478,12 @@
 <!--        @endforeach-->
 <!--    </div>-->
 
-   
+
 <!--</section>-->
 <!--@endif-->
 {{-- 🕓 Previously Viewed Promotions / Groups --}}
 @if(
-    (isset($usedPromotions) && $usedPromotions->count() > 0) || 
+    (isset($usedPromotions) && $usedPromotions->count() > 0) ||
     (isset($usedGroups) && $usedGroups->count() > 0)
 )
 <section class="promotion-card max-w-6xl mx-auto px-4 py-16 border-t border-gray-200 dark:border-gray-800">
@@ -483,7 +506,7 @@
         {{-- 🔸 Show Group Promotions if Filter = Groups --}}
         @if($filter === 'groups')
             @foreach($usedGroups as $promotion)
-                <div class="group bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 
+                <div class="group bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800
                             rounded-2xl overflow-hidden hover:shadow-lg hover:-translate-y-1 transition relative" data-promotion-id="{{ $promotion->id }}">
 
                     {{-- 📸 Image --}}
@@ -503,7 +526,7 @@
 
 
     <!-- 🚩 Report button (per promotion) -->
-<button 
+<button
     @click="$dispatch('open-report', { id: {{ $promotion->id }} })"
     class="flex items-center gap-1 bg-black/50 px-2 py-1 rounded-full text-white text-xs hover:bg-red-600 transition"
 >
@@ -525,7 +548,7 @@
 
                         {{-- 🔗 Link --}}
                         <div class="mt-4 flex justify-between items-center">
-                            <a href="{{ route('showGroupPromotion', $promotion->slug) }}" 
+                            <a href="{{ route('showGroupPromotion', $promotion->slug) }}"
                                class="text-emerald-600 text-sm font-medium hover:underline">
                                 View Details
                             </a>
@@ -540,7 +563,7 @@
         {{-- 🔹 Otherwise, show used normal promotions --}}
         @else
             @foreach($usedPromotions as $promotion)
-                <div class="promotion-card group bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 
+                <div class="promotion-card group bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800
                             rounded-2xl overflow-hidden hover:shadow-lg hover:-translate-y-1 transition relative" data-promotion-id="{{ $promotion->id }}">
 
                     {{-- 🏷 Plan Badge --}}
@@ -567,7 +590,7 @@
 
 
     <!-- 🚩 Report button (per promotion) -->
-<button 
+<button
     @click="$dispatch('open-report', { id: {{ $promotion->id }} })"
     class="flex items-center gap-1 bg-black/50 px-2 py-1 rounded-full text-white text-xs hover:bg-red-600 transition"
 >
@@ -600,7 +623,7 @@
 
                         {{-- 🔗 Link --}}
                         <div class="mt-4 flex justify-between items-center">
-                            <a href="{{ route('showPromotion', $promotion->slug) }}" 
+                            <a href="{{ route('showPromotion', $promotion->slug) }}"
                                class="text-emerald-600 text-sm font-medium hover:underline">
                                 View Details
                             </a>
@@ -627,6 +650,6 @@
             🚀 Create Your First Promotion
         </a>
     </section>
-    
+
 
 </x-app-layout>

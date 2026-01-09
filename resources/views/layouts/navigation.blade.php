@@ -1,5 +1,3 @@
-    <script src="https://cdn.tailwindcss.com"></script>
-
     <nav x-data="{ open: false }" class="bg-white dark:bg-gray-800 border-b border-gray-100 dark:border-gray-700">
         @php use App\Helpers\CdnUrlHelper; @endphp
 
@@ -251,281 +249,291 @@
                                     onclick="makePayment()" data-bs-dismiss="modal">Pay Now</button>
 
                             </form>
-                            
-<!--                            <form id="paystack-form" method="POST" action="{{ route('paystack.initialize') }}">-->
-<!--    @csrf-->
-<!--    <input type="number" name="amount" min="100" required placeholder="Enter amount (NGN)">-->
-<!--    <button type="submit" class="btn btn-primary">Pay Now</button>-->
-<!--</form>-->
 
-<!--<form id="flutterwave-form" method="POST" action="{{ route('flutterwave.initialize') }}">-->
-<!--    @csrf-->
-<!--    <input type="number" name="amount" min="100" required placeholder="Enter amount (NGN)">-->
-<!--    <button type="submit" class="btn btn-primary">Pay with Flutterwave</button>-->
-<!--</form>-->
-                            
+                            <!--                            <form id="paystack-form" method="POST" action="{{ route('paystack.initialize') }}">-->
+                            <!--    @csrf-->
+                            <!--    <input type="number" name="amount" min="100" required placeholder="Enter amount (NGN)">-->
+                            <!--    <button type="submit" class="btn btn-primary">Pay Now</button>-->
+                            <!--</form>-->
 
-<!--                        </div>-->
-<!--                    </div>-->
-<!--                </div>-->
-<!--            </div>-->
-            <!-- ✧ Optional alert placeholder  -->
-            <div id="paymentAlert" class="alert d-none" role="alert"></div>
-
-<script>
-document.getElementById('flutterwave-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-
-    const formData = new FormData(e.target);
-    const response = await fetch(e.target.action, {
-        method: 'POST',
-        headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
-        body: formData
-    });
-
-    const data = await response.json();
-
-    if (data.authorization_url) {
-        window.location.href = data.authorization_url;
-    } else {
-        alert('Payment initialization failed. Please try again.');
-        console.error(data);
-    }
-});
-</script>
+                            <!--<form id="flutterwave-form" method="POST" action="{{ route('flutterwave.initialize') }}">-->
+                            <!--    @csrf-->
+                            <!--    <input type="number" name="amount" min="100" required placeholder="Enter amount (NGN)">-->
+                            <!--    <button type="submit" class="btn btn-primary">Pay with Flutterwave</button>-->
+                            <!--</form>-->
 
 
-<script>
-document.getElementById('paystack-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
+                            <!--                        </div>-->
+                            <!--                    </div>-->
+                            <!--                </div>-->
+                            <!--            </div>-->
+                            <!-- ✧ Optional alert placeholder  -->
+                            <div id="paymentAlert" class="alert d-none" role="alert"></div>
 
-    const formData = new FormData(e.target);
-    const response = await fetch(e.target.action, {
-        method: 'POST',
-        headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
-        body: formData
-    });
+                            <script>
+                                document.getElementById('flutterwave-form').addEventListener('submit', async (e) => {
+                                    e.preventDefault();
 
-    const data = await response.json();
+                                    const formData = new FormData(e.target);
+                                    const response = await fetch(e.target.action, {
+                                        method: 'POST',
+                                        headers: {
+                                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                                        },
+                                        body: formData
+                                    });
 
-    if (data.authorization_url) {
-        // Redirect user to Paystack checkout
-        window.location.href = data.authorization_url;
-    } else {
-        alert('Payment initialization failed. Please try again.');
-        console.error(data);
-    }
-});
-</script>
+                                    const data = await response.json();
 
-            <script>
-                // —————————————————————————————————————
-                // Helpers
-                // —————————————————————————————————————
-                function makeULID() {
-                    // ULID = 26‑char, sortable, URL‑safe ID; tiny collision chance
-                    // Good enough for client‑side reference generation
-                    const ts = Date.now().toString(36).padStart(10, '0'); // time part
-                    const rnd = Array.from(crypto.getRandomValues(new Uint8Array(8)))
-                        .map(b => b.toString(36).padStart(2, '0'))
-                        .join('')
-                        .slice(0, 16);
-                    return ts + rnd.toUpperCase();
-                }
-
-                function showAlert(message, type = 'success') {
-                    const box = document.getElementById('paymentAlert');
-                    box.textContent = message;
-                    box.className = `alert alert-${type} alert-dismissible fade show`;
-                    box.classList.remove('d-none');
-
-                    // auto‑dismiss after 5
-                    setTimeout(() => box.classList.add('d-none'), 10000);
-                }
-
-                // —————————————————————————————————————
-                // Main flow
-                // —————————————————————————————————————
-                async function makePayment() {
-                    const form = document.getElementById('paymentForm');
-                    const fd = new FormData(form);
-
-                    // 0. Validate amount
-                    const amountN = parseFloat(fd.get('amount'));
-                    if (isNaN(amountN) || amountN < 100) {
-                        showAlert('Enter a valid amount (₦100+)', 'danger');
-                        return;
-                    }
-
-                    const amountK = amountN;
-
-                    // Fallback logic
-                    let firstName = fd.get('firstName')?.trim();
-                    let lastName = fd.get('lastName')?.trim();
-                    const username = {!! json_encode($user->username ?? 'User') !!};
-
-                    if (!firstName) firstName = username;
-                    if (!lastName) lastName = username;
-
-                    const response = await fetch("{{ route('wallet.deposits') }}", {
-                        method: 'POST',
-                        headers: {
-                            "X-CSRF-TOKEN": '{{ csrf_token() }}'
-                        },
-                        body: fd
-                    });
-
-                    const {
-                        reference
-                    } = await response.json();
-
-                    if (!reference) {
-                        alert("Error initiating payment. Please try again.");
-                        return;
-                    }
-
-
-                    // 2.  Launch TransactPay modal
-                    const Checkout = new window.CheckoutNS.PaymentCheckout({
-                        firstName: firstName,
-                        lastName: lastName,
-                        email: {!! json_encode($user->email ?? '') !!},
-                        mobile: {!! json_encode($user->phone ?? '') !!},
-                        country: "NG",
-                        currency: "NGN",
-                        amount: amountK,
-                        reference: reference,
-                        merchantReference: reference,
-                        description: {!! json_encode('Wallet Top-up for ' . ($user->username ?? '')) !!},
-
-                        apiKey: "{{ config('services.transactpay.api_key') }}",
-                        encryptionKey: "{{ config('services.transactpay.encryption_key') }}",
-
-                            onCompleted: async (resp) => {
-                                // 3.  Verify & update wallet
-                                const vrfy = await fetch("{{ route('wallet.verify') }}", {
-                                    method: 'POST',
-                                    headers: {
-                                        "Content-Type": "application/json",
-                                        "X-CSRF-TOKEN": '{{ csrf_token() }}',
-                                    },
-                                    body: JSON.stringify({ reference })
+                                    if (data.authorization_url) {
+                                        window.location.href = data.authorization_url;
+                                    } else {
+                                        alert('Payment initialization failed. Please try again.');
+                                        console.error(data);
+                                    }
                                 });
+                            </script>
 
-                                // if (vrfy.ok) {
-                                //     showAlert('Payment successful! Wallet credited. Ref: ' + reference, 'success');
-                                //     form.reset();            // optional: clear form
-                                //     Livewire.emit('refreshWalletBalance'); // Emit event to refresh wallet balance component
-                                if (vrfy.ok) {
-                        showAlert('Payment successful! Wallet credited. Kindly Refresh Ref: ' + reference, 'success');
-                        form.reset();            // optional: clear form
-                                } else {
-                                    showAlert('Verification failed – please contact support.', 'danger');
+
+                            <script>
+                                document.getElementById('paystack-form').addEventListener('submit', async (e) => {
+                                    e.preventDefault();
+
+                                    const formData = new FormData(e.target);
+                                    const response = await fetch(e.target.action, {
+                                        method: 'POST',
+                                        headers: {
+                                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                                        },
+                                        body: formData
+                                    });
+
+                                    const data = await response.json();
+
+                                    if (data.authorization_url) {
+                                        // Redirect user to Paystack checkout
+                                        window.location.href = data.authorization_url;
+                                    } else {
+                                        alert('Payment initialization failed. Please try again.');
+                                        console.error(data);
+                                    }
+                                });
+                            </script>
+
+                            <script>
+                                // —————————————————————————————————————
+                                // Helpers
+                                // —————————————————————————————————————
+                                function makeULID() {
+                                    // ULID = 26‑char, sortable, URL‑safe ID; tiny collision chance
+                                    // Good enough for client‑side reference generation
+                                    const ts = Date.now().toString(36).padStart(10, '0'); // time part
+                                    const rnd = Array.from(crypto.getRandomValues(new Uint8Array(8)))
+                                        .map(b => b.toString(36).padStart(2, '0'))
+                                        .join('')
+                                        .slice(0, 16);
+                                    return ts + rnd.toUpperCase();
                                 }
-                            },
 
-                        onCompleted: async (resp) => {
-                            let maxRetries = 5;
-                            let delay = 2000; // 2 seconds between each retry
-                            let referenceFound = false;
+                                function showAlert(message, type = 'success') {
+                                    const box = document.getElementById('paymentAlert');
+                                    box.textContent = message;
+                                    box.className = `alert alert-${type} alert-dismissible fade show`;
+                                    box.classList.remove('d-none');
 
-                            for (let attempt = 1; attempt <= maxRetries; attempt++) {
-                                console.log(`Verifying payment... Attempt ${attempt}`);
+                                    // auto‑dismiss after 5
+                                    setTimeout(() => box.classList.add('d-none'), 10000);
+                                }
 
-                                const vrfy = await fetch("{{ route('wallet.verify') }}", {
-                                    method: 'POST',
-                                    headers: {
-                                        "Content-Type": "application/json",
-                                        "X-CSRF-TOKEN": '{{ csrf_token() }}',
-                                    },
-                                    body: JSON.stringify({
+                                // —————————————————————————————————————
+                                // Main flow
+                                // —————————————————————————————————————
+                                async function makePayment() {
+                                    const form = document.getElementById('paymentForm');
+                                    const fd = new FormData(form);
+
+                                    // 0. Validate amount
+                                    const amountN = parseFloat(fd.get('amount'));
+                                    if (isNaN(amountN) || amountN < 100) {
+                                        showAlert('Enter a valid amount (₦100+)', 'danger');
+                                        return;
+                                    }
+
+                                    const amountK = amountN;
+
+                                    // Fallback logic
+                                    let firstName = fd.get('firstName')?.trim();
+                                    let lastName = fd.get('lastName')?.trim();
+                                    const username = {!! json_encode($user->username ?? 'User') !!};
+
+                                    if (!firstName) firstName = username;
+                                    if (!lastName) lastName = username;
+
+                                    const response = await fetch("{{ route('wallet.deposits') }}", {
+                                        method: 'POST',
+                                        headers: {
+                                            "X-CSRF-TOKEN": '{{ csrf_token() }}'
+                                        },
+                                        body: fd
+                                    });
+
+                                    const {
                                         reference
-                                    })
-                                });
+                                    } = await response.json();
 
-                                if (vrfy.ok) {
-    const result = await vrfy.json();
-
-    if (result.status === 'success') {
-        showAlert('Payment successful! Wallet credited. Ref: ' + reference, 'success');
-        form.reset(); // Optional: clear form
-        setTimeout(() => location.reload(), 3000); // Full page reload after 2 seconds
-        referenceFound = true;
-        break;
-    }
-}
+                                    if (!reference) {
+                                        alert("Error initiating payment. Please try again.");
+                                        return;
+                                    }
 
 
-                                // Wait before retrying
-                                await new Promise(resolve => setTimeout(resolve, delay));
-                            }
+                                    // 2.  Launch TransactPay modal
+                                    const Checkout = new window.CheckoutNS.PaymentCheckout({
+                                        firstName: firstName,
+                                        lastName: lastName,
+                                        email: {!! json_encode($user->email ?? '') !!},
+                                        mobile: {!! json_encode($user->phone ?? '') !!},
+                                        country: "NG",
+                                        currency: "NGN",
+                                        amount: amountK,
+                                        reference: reference,
+                                        merchantReference: reference,
+                                        description: {!! json_encode('Wallet Top-up for ' . ($user->username ?? '')) !!},
 
-                            if (!referenceFound) {
-                                showAlert(
-                                    'Payment received, but verification failed. Please contact support with Ref: ' +
-                                    reference, 'warning');
-                            }
-                        },
+                                        apiKey: "{{ config('services.transactpay.api_key') }}",
+                                        encryptionKey: "{{ config('services.transactpay.encryption_key') }}",
+
+                                        onCompleted: async (resp) => {
+                                            // 3.  Verify & update wallet
+                                            const vrfy = await fetch("{{ route('wallet.verify') }}", {
+                                                method: 'POST',
+                                                headers: {
+                                                    "Content-Type": "application/json",
+                                                    "X-CSRF-TOKEN": '{{ csrf_token() }}',
+                                                },
+                                                body: JSON.stringify({
+                                                    reference
+                                                })
+                                            });
+
+                                            // if (vrfy.ok) {
+                                            //     showAlert('Payment successful! Wallet credited. Ref: ' + reference, 'success');
+                                            //     form.reset();            // optional: clear form
+                                            //     Livewire.emit('refreshWalletBalance'); // Emit event to refresh wallet balance component
+                                            if (vrfy.ok) {
+                                                showAlert('Payment successful! Wallet credited. Kindly Refresh Ref: ' + reference,
+                                                    'success');
+                                                form.reset(); // optional: clear form
+                                            } else {
+                                                showAlert('Verification failed – please contact support.', 'danger');
+                                            }
+                                        },
+
+                                        onCompleted: async (resp) => {
+                                            let maxRetries = 5;
+                                            let delay = 2000; // 2 seconds between each retry
+                                            let referenceFound = false;
+
+                                            for (let attempt = 1; attempt <= maxRetries; attempt++) {
+                                                console.log(`Verifying payment... Attempt ${attempt}`);
+
+                                                const vrfy = await fetch("{{ route('wallet.verify') }}", {
+                                                    method: 'POST',
+                                                    headers: {
+                                                        "Content-Type": "application/json",
+                                                        "X-CSRF-TOKEN": '{{ csrf_token() }}',
+                                                    },
+                                                    body: JSON.stringify({
+                                                        reference
+                                                    })
+                                                });
+
+                                                if (vrfy.ok) {
+                                                    const result = await vrfy.json();
+
+                                                    if (result.status === 'success') {
+                                                        showAlert('Payment successful! Wallet credited. Ref: ' + reference,
+                                                            'success');
+                                                        form.reset(); // Optional: clear form
+                                                        setTimeout(() => location.reload(),
+                                                        3000); // Full page reload after 2 seconds
+                                                        referenceFound = true;
+                                                        break;
+                                                    }
+                                                }
 
 
-                        onClose: () => console.log('Payment modal closed'),
-                        onError: err => showAlert('Checkout error: ' + err.message, 'danger'),
-                    });
+                                                // Wait before retrying
+                                                await new Promise(resolve => setTimeout(resolve, delay));
+                                            }
 
-                    Checkout.init();
-                }
-            </script>
+                                            if (!referenceFound) {
+                                                showAlert(
+                                                    'Payment received, but verification failed. Please contact support with Ref: ' +
+                                                    reference, 'warning');
+                                            }
+                                        },
 
-            <!-- Responsive Navigation Menu -->
-            <div :class="{ 'block': open, 'hidden': !open }" class="hidden sm:hidden">
-                <div class="pt-2 pb-3 space-y-1">
-                    <x-responsive-nav-link :href="route('home')" :active="request()->routeIs('home')">
-                        {{ __('Home') }}
-                    </x-responsive-nav-link>
-                    <x-responsive-nav-link :href="route('ads')" :active="request()->routeIs('ads')">
-                        {{ __('Promotion') }}
-                    </x-responsive-nav-link>
-                    <x-responsive-nav-link :href="route('point')" :active="request()->routeIs('point')">
-                        {{ __('Transactions') }}
-                    </x-responsive-nav-link>
-                    <!--<x-responsive-nav-link href="https://waboostplug.com" target="_blank" rel="noopener">-->
-                    <!--    {{ __('Boost All Socials') }}-->
-                    <!--</x-responsive-nav-link>-->
 
-                    <x-responsive-nav-link :href="route('profile')" :active="request()->routeIs('profile')">
-                        {{ __('Profile') }}
-                    </x-responsive-nav-link><br>
-                    <div class="ml_50 ">
-                        <!-- Payment Button -->
-                        <button type="button" class="btn btn-success" data-bs-toggle="modal"
-                            data-bs-target="#paymentModal">Buy Point</button>
-                    </div>
-                </div>
+                                        onClose: () => console.log('Payment modal closed'),
+                                        onError: err => showAlert('Checkout error: ' + err.message, 'danger'),
+                                    });
 
-                <!-- Responsive Settings Options -->
-                <div class="pt-4 pb-1 border-t border-gray-200 dark:border-gray-600">
-                    <div class="px-4">
-                        <div class="font-medium text-sm text-gray-800 dark:text-gray-200">{{ Auth::user()->username }}
-                        </div>
-                        <div class="font-medium text-sm text-gray-500">{{ Auth::user()->email }}</div>
-                    </div>
+                                    Checkout.init();
+                                }
+                            </script>
 
-                    <div class="mt-3 space-y-1">
-                        <x-responsive-nav-link :href="route('profile.edit')">
-                            {{ __('Edit Profile') }}
-                        </x-responsive-nav-link>
+                            <!-- Responsive Navigation Menu -->
+                            <div :class="{ 'block': open, 'hidden': !open }" class="hidden sm:hidden">
+                                <div class="pt-2 pb-3 space-y-1">
+                                    <x-responsive-nav-link :href="route('home')" :active="request()->routeIs('home')">
+                                        {{ __('Home') }}
+                                    </x-responsive-nav-link>
+                                    <x-responsive-nav-link :href="route('ads')" :active="request()->routeIs('ads')">
+                                        {{ __('Promotion') }}
+                                    </x-responsive-nav-link>
+                                    <x-responsive-nav-link :href="route('point')" :active="request()->routeIs('point')">
+                                        {{ __('Transactions') }}
+                                    </x-responsive-nav-link>
+                                    <!--<x-responsive-nav-link href="https://waboostplug.com" target="_blank" rel="noopener">-->
+                                    <!--    {{ __('Boost All Socials') }}-->
+                                    <!--</x-responsive-nav-link>-->
 
-                        <!-- Authentication -->
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
+                                    <x-responsive-nav-link :href="route('profile')" :active="request()->routeIs('profile')">
+                                        {{ __('Profile') }}
+                                    </x-responsive-nav-link><br>
+                                    <div class="ml_50 ">
+                                        <!-- Payment Button -->
+                                        <button type="button" class="btn btn-success" data-bs-toggle="modal"
+                                            data-bs-target="#paymentModal">Buy Point</button>
+                                    </div>
+                                </div>
 
-                            <x-responsive-nav-link :href="route('logout')"
-                                onclick="event.preventDefault();
+                                <!-- Responsive Settings Options -->
+                                <div class="pt-4 pb-1 border-t border-gray-200 dark:border-gray-600">
+                                    <div class="px-4">
+                                        <div class="font-medium text-sm text-gray-800 dark:text-gray-200">
+                                            {{ Auth::user()->username }}
+                                        </div>
+                                        <div class="font-medium text-sm text-gray-500">{{ Auth::user()->email }}</div>
+                                    </div>
+
+                                    <div class="mt-3 space-y-1">
+                                        <x-responsive-nav-link :href="route('profile.edit')">
+                                            {{ __('Edit Profile') }}
+                                        </x-responsive-nav-link>
+
+                                        <!-- Authentication -->
+                                        <form method="POST" action="{{ route('logout') }}">
+                                            @csrf
+
+                                            <x-responsive-nav-link :href="route('logout')"
+                                                onclick="event.preventDefault();
                                         this.closest('form').submit();">
-                                {{ __('Log Out') }}
-                            </x-responsive-nav-link>
-                        </form>
-                    </div>
-                </div>
-            </div>
+                                                {{ __('Log Out') }}
+                                            </x-responsive-nav-link>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
     </nav>
