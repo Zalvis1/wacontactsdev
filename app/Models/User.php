@@ -12,7 +12,7 @@ class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
-        use HasApiTokens, Notifiable;
+    use HasApiTokens, Notifiable;
 
     /**
      * The attributes that are mass assignable.
@@ -39,28 +39,34 @@ class User extends Authenticatable
         'profile_picture',
         'account_type',
         'settings', // JSON
+        'bio',
 
     ];
 
-public function pushSubscriptions()
-{
-    return $this->hasMany(PushSubscription::class);
-}
+    public function pushSubscriptions()
+    {
+        return $this->hasMany(PushSubscription::class);
+    }
 
-public function deposits()
-{
-    return $this->hasMany(deposit::class)->latest(); // latest() ensures first() is the latest
-}
+    public function deposits()
+    {
+        return $this->hasMany(deposit::class)->latest(); // latest() ensures first() is the latest
+    }
 
-public function wallet()
-{
-    return $this->hasOne(wallet::class);
-}
+    public function wallet()
+    {
+        return $this->hasOne(wallet::class);
+    }
 
-public function transactions()
-{
-    return $this->hasOne(WalletTransaction::class);
-}
+    public function transactions()
+    {
+        return $this->hasMany(WalletTransaction::class);
+    }
+
+    public function usedPromotions()
+    {
+        return $this->belongsToMany(Promotion::class, 'promotion_user')->withTimestamps();
+    }
 
     /**
      * The attributes that should be hidden for serialization.
@@ -121,95 +127,95 @@ public function transactions()
         return $query->where('created_at', '>', now()->subDays($days));
     }
     protected $casts = [
-    'last_loadmore_at' => 'datetime',
-    'plan_expires_at' => 'datetime',
-];
+        'last_loadmore_at' => 'datetime',
+        'plan_expires_at' => 'datetime',
+    ];
 
 
     // e.g. 'premium' is your highest tier
     public function hasActivePlan(): bool
-{
-    // If no plan_tier or it's basic, skip
-    if (empty($this->plan_tier) || $this->plan_tier === 'basic') {
-        return false;
+    {
+        // If no plan_tier or it's basic, skip
+        if (empty($this->plan_tier) || $this->plan_tier === 'basic') {
+            return false;
+        }
+
+        // If plan_expiration is null or in the past, it's inactive
+        if (is_null($this->plan_expires_at)) {
+            return false;
+        }
+
+        // Check if plan is still valid
+        return now()->lt($this->plan_expires_at);
     }
 
-    // If plan_expiration is null or in the past, it's inactive
-    if (is_null($this->plan_expires_at)) {
-        return false;
-    }
-
-    // Check if plan is still valid
-    return now()->lt($this->plan_expires_at);
-}
-
-const PLANS = [
+    const PLANS = [
         'basic' => ['price' => 0, 'duration_days' => 0],
         'featured' => ['price' => 19999, 'duration_days' => 30],
         'premium' => ['price' => 39999, 'duration_days' => 30],
     ];
 
     public function planTierLevel(): int
-{
-    return match ($this->plan_tier) {
-        'basic' => 1,
-        'featured' => 2,
-        'premium' => 3,
-        default => 0,
-    };
-}
-
-public function calculatePromotionCharge(string $selectedPlan, ?string $duration = null): array
-{
-    $prices = [
-        'basic' => 0,
-        'featured' => 19999,
-        'premium' => 39999,
-    ];
-
-    $waRates = [
-        '6 hours' => 1000,
-        '12 hours' => 1500,
-        '24 hours' => 3000,
-        '48 hours' => 6000,
-        '72 hours' => 9000,
-        '120 hours' => 12000,
-    ];
-
-    $currentPlan = $this->plan_tier ?? 'basic';
-    $amount = 0;
-    $expiresAt = null;
-
-    if ($selectedPlan === 'basic') {
-        $amount = $waRates[$duration] ?? 0;
-        $expiresAt = now()->addHours((int) filter_var($duration, FILTER_SANITIZE_NUMBER_INT));
-    } else {
-        $newPrice = $prices[$selectedPlan];
-        $currentPrice = $prices[$currentPlan] ?? 0;
-
-        if ($this->hasActivePlan()) {
-            if ($selectedPlan === $currentPlan) {
-                $amount = 0; // same plan, no charge
-                $expiresAt = $this->plan_expires_at;
-            } elseif ($this->planTierLevel() < match ($selectedPlan) {
-                'featured' => 2,
-                'premium' => 3,
-                default => 1,
-            }) {
-                $amount = max(0, $newPrice - $currentPrice); // upgrade charge diff
-                $expiresAt = now()->addDays(30);
-            } else {
-                $amount = $newPrice; // downgrade, new charge
-                $expiresAt = now()->addDays(30);
-            }
-        } else {
-            $amount = $newPrice;
-            $expiresAt = now()->addDays(30);
-        }
+    {
+        return match ($this->plan_tier) {
+            'basic' => 1,
+            'featured' => 2,
+            'premium' => 3,
+            default => 0,
+        };
     }
 
-    return [$amount, $expiresAt];
-}
+    public function calculatePromotionCharge(string $selectedPlan, ?string $duration = null): array
+    {
+        $prices = [
+            'basic' => 0,
+            'featured' => 19999,
+            'premium' => 39999,
+        ];
+
+        $waRates = [
+            '6 hours' => 1000,
+            '12 hours' => 1500,
+            '24 hours' => 3000,
+            '48 hours' => 6000,
+            '72 hours' => 9000,
+            '120 hours' => 12000,
+        ];
+
+        $currentPlan = $this->plan_tier ?? 'basic';
+        $amount = 0;
+        $expiresAt = null;
+
+        if ($selectedPlan === 'basic') {
+            $amount = $waRates[$duration] ?? 0;
+            $expiresAt = now()->addHours((int) filter_var($duration, FILTER_SANITIZE_NUMBER_INT));
+        } else {
+            $newPrice = $prices[$selectedPlan];
+            $currentPrice = $prices[$currentPlan] ?? 0;
+
+            if ($this->hasActivePlan()) {
+                if ($selectedPlan === $currentPlan) {
+                    $amount = 0; // same plan, no charge
+                    $expiresAt = $this->plan_expires_at;
+                } elseif ($this->planTierLevel() < match ($selectedPlan) {
+                    'featured' => 2,
+                    'premium' => 3,
+                    default => 1,
+                }) {
+                    $amount = max(0, $newPrice - $currentPrice); // upgrade charge diff
+                    $expiresAt = now()->addDays(30);
+                } else {
+                    $amount = $newPrice; // downgrade, new charge
+                    $expiresAt = now()->addDays(30);
+                }
+            } else {
+                $amount = $newPrice;
+                $expiresAt = now()->addDays(30);
+            }
+        }
+
+        return [$amount, $expiresAt];
+    }
 
 
     public function hasHighestPlan(): bool
@@ -223,13 +229,10 @@ public function calculatePromotionCharge(string $selectedPlan, ?string $duration
     }
 
     public function savedPromotions()
-{
-    return $this->belongsToMany(
-        Promotion::class,
-        'saved_promotions'
-    )->withTimestamps();
-}
-
-
-
+    {
+        return $this->belongsToMany(
+            Promotion::class,
+            'saved_promotions'
+        )->withTimestamps();
+    }
 }

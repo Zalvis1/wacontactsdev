@@ -79,7 +79,7 @@ class PromotionController extends Controller
             'description' => 'required|string',
             'category_id' => 'required|exists:categories,id',
             'plan'        => 'required|in:basic,featured,premium',
-            'duration'    => 'required|string',
+            'duration'    => 'required|string|in:6 hours,12 hours,24 hours,48 hours,72 hours,120 hours,30 days',
             'images'      => 'nullable|image|max:2048', // ONE image
             'price'       => 'nullable|numeric',
             'phone'       => 'required|string',
@@ -255,7 +255,7 @@ class PromotionController extends Controller
             'category_id' => 'required|exists:categories,id',
             'link'        => 'required|url',
             'plan'        => 'required|in:basic,featured,premium',
-            'duration'    => 'required|string',
+            'duration'    => 'required|string|in:6 hours,12 hours,24 hours,48 hours,72 hours,120 hours,30 days',
             'price'       => 'nullable|numeric',
             'images'      => 'nullable|image|max:2048', // ONE image
         ]);

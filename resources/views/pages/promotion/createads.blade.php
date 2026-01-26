@@ -149,14 +149,16 @@
                     <div class="lg:col-span-2 space-y-6 bg-white p-6 rounded-xl shadow-sm">
                         <div id="promotionFields" class="space-y-6">
                             <div>
-                                <label class="block text-sm font-medium text-gray-700">Title <span class="text-red-500">*</span></label>
+                                <label class="block text-sm font-medium text-gray-700">Title <span
+                                        class="text-red-500">*</span></label>
                                 <input type="text" name="name" id="title" required
                                     class="w-full border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500"
                                     placeholder="What are you promoting?" />
                             </div>
 
                             <div>
-                                <label class="block text-sm font-medium text-gray-700">Description <span class="text-red-500">*</span></label>
+                                <label class="block text-sm font-medium text-gray-700">Description <span
+                                        class="text-red-500">*</span></label>
                                 <textarea name="description" id="description" rows="4" required
                                     class="w-full border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500"
                                     placeholder="Describe your promotion..."></textarea>
@@ -202,34 +204,28 @@
 
 
                             <div>
-    <label class="block mb-2 text-sm font-medium text-gray-700">
-        Images <span class="text-red-500">*</span>
-    </label>
+                                <label class="block mb-2 text-sm font-medium text-gray-700">
+                                    Images <span class="text-red-500">*</span>
+                                </label>
 
-    <div id="dropzone"
-        class="w-full p-6 border-2 border-dashed border-gray-300 rounded-lg text-center cursor-pointer hover:border-green-500 transition">
-        <p class="text-gray-500">Drop images here or click to upload</p>
+                                <div id="dropzone"
+                                    class="w-full p-6 border-2 border-dashed border-gray-300 rounded-lg text-center cursor-pointer hover:border-green-500 transition">
+                                    <p class="text-gray-500">Drop images here or click to upload</p>
 
-        <input
-        type="file"
-        name="images"
-        id="images"
-        accept="image/*"
-        required
-        class="block w-full text-sm text-gray-700
+                                    <input type="file" name="images" id="images" accept="image/*" required
+                                        class="block w-full text-sm text-gray-700
                file:mr-4 file:py-2 file:px-4
                file:rounded-md file:border-0
                file:text-sm file:font-medium
                file:bg-green-500 file:text-white
                hover:file:bg-green-600
                border border-gray-300 rounded-md
-               cursor-pointer focus:outline-none focus:ring-2 focus:ring-green-500"
-    >
+               cursor-pointer focus:outline-none focus:ring-2 focus:ring-green-500">
 
-    </div>
+                                </div>
 
-    <div id="previewImages" class="mt-4 grid grid-cols-2 gap-3"></div>
-</div>
+                                <div id="previewImages" class="mt-4 grid grid-cols-2 gap-3"></div>
+                            </div>
 
 
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -415,50 +411,31 @@
                 const hiddenDuration = document.querySelector('input[name="duration"]');
                 let amount = 0;
 
-
                 if (!selectedPlan) return;
 
-                // // 🧭 Determine duration & plan
-                // if (selectedPlan === 'basic') {
-                //     durationContainer.classList.remove('opacity-50');
-                //     const dur = getDurationValue();
-                //     amount = DURATION_RATES[dur] || 0;
-                // } else {
-                //     // For featured or premium
-                //     durationContainer.classList.add('opacity-50');
-                //     if (hiddenDuration) hiddenDuration.value = '30 days';
-                //     amount = PRICES[selectedPlan] || 0;
-                // }
-
-                // 🧭 Determine duration & plan
                 if (selectedPlan === 'basic') {
-                    // ENABLE duration
                     durationContainer.classList.remove('opacity-50');
-                    durationContainer.classList.remove('hidden');
-
-                    if (hiddenDuration) {
-                        hiddenDuration.type = 'text'; // enable validation
-                        hiddenDuration.required = true;
-                        hiddenDuration.value = '';
+                    // Reset duration to default '6 hours' when switching to basic plan
+                    if (hiddenDuration && !DURATION_RATES[hiddenDuration.value]) {
+                        hiddenDuration.value = '6 hours';
+                        // Also update Alpine component if possible
+                        const alpineComponent = hiddenDuration.closest('[x-data]');
+                        if (alpineComponent && alpineComponent._x_dataStack) {
+                            const data = alpineComponent._x_dataStack[alpineComponent._x_dataStack.length - 1];
+                            if (data) {
+                                data.selected = '6 hours';
+                                data.value = '6 hours';
+                            }
+                        }
                     }
-
                     const dur = getDurationValue();
                     amount = DURATION_RATES[dur] || 0;
-
                 } else {
-                    // FEATURED / PREMIUM
+                    // For featured or premium
                     durationContainer.classList.add('opacity-50');
-                    durationContainer.classList.add('hidden');
-
-                    if (hiddenDuration) {
-                        hiddenDuration.type = 'hidden'; // disable validation
-                        hiddenDuration.required = false;
-                        hiddenDuration.value = '30 days'; // fallback
-                    }
-
+                    if (hiddenDuration) hiddenDuration.value = '30 days';
                     amount = PRICES[selectedPlan] || 0;
                 }
-
 
                 /**
                  * 🔁 Plan logic synced with backend:
